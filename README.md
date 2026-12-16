@@ -220,7 +220,8 @@ palette-tolerance = 12              # RGB distance
 # palette-delta-e = 5               # or match perceptually (CIEDE2000) instead
 max-colors = 6                      # distinct text and fill colours on a slide
 font-dirs = ["fonts/"]              # relative to this file
-min-font-pt = 10
+min-font-pt = 10                    # OVS101: floor for reading at arm's length
+viewing-distance = 0                # OVS101: farthest viewer in slide heights (laptop ~2.5, room 4-6); 0 = off
 max-words = 90
 max-aspect-distortion = 0.02        # OVS202: share a picture may be stretched
 max-bullets = 4                     # items at one level of one list

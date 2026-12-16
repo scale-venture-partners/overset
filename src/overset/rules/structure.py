@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import math
+
 from overset import color as colour
-from overset.deck import TITLE_PLACEHOLDERS
+from overset.deck import EMU_PER_PT, TITLE_PLACEHOLDERS
 from overset.rules.base import clip, finding, rule
 
 
@@ -58,6 +60,19 @@ def frame_off_slide(ctx):
     return out
 
 
+LEGIBLE_ANGLE_DEG = 0.2  # x-height at which reading speed peaks
+X_HEIGHT_EM = 0.46  # mean over 1049 roman typefaces; fonts range 0.28 to 0.58
+
+
+def _angular_floor_pt(ctx) -> float:
+    """Smallest size whose x-height subtends LEGIBLE_ANGLE_DEG at the configured viewing distance."""
+    k = ctx.settings.viewing_distance
+    if k <= 0:
+        return 0.0
+    slide_pt = ctx.deck.height / EMU_PER_PT
+    return slide_pt * k * math.tan(math.radians(LEGIBLE_ANGLE_DEG)) / X_HEIGHT_EM
+
+
 @rule(
     "OVS101",
     "text-too-small",
@@ -65,10 +80,14 @@ def frame_off_slide(ctx):
     "structure",
     explanation="Uses the run's size -- stated, or inherited from the layout, master or presentation "
     "defaults -- times any shrink-on-overflow scale, so text PowerPoint shrank to fit is caught at the "
-    "size it is actually shown. Table text that doesn't state a size is skipped.",
+    "size it is actually shown. Table text that doesn't state a size is skipped. `min-font-pt` is a floor "
+    "for reading at arm's length. Set `viewing-distance` to the farthest viewer's distance in slide "
+    "heights (about 2.5 for a laptop, 4 to 6 for a meeting room) and the floor rises to the size whose "
+    "x-height subtends 0.2 degrees there, where reading speed peaks (Legge & Bigelow 2011).",
 )
 def text_too_small(ctx):
-    out, floor = [], ctx.settings.min_font_pt
+    out = []
+    floor = max(ctx.settings.min_font_pt, _angular_floor_pt(ctx))
     for slide in ctx.deck.slides:
         for shape in slide.shapes:
             if shape.from_layout:
@@ -76,11 +95,12 @@ def text_too_small(ctx):
             small = [r for r in shape.runs if r.size_pt is not None and r.size_pt < floor - 0.05]
             if small:
                 size = min(r.size_pt for r in small)
-                out.append(
-                    finding(
-                        ctx, "OVS101", f"text at {size:.1f}pt, under {floor:g}pt", slide.number, clip(small[0].text)
-                    )
-                )
+                if floor > ctx.settings.min_font_pt:
+                    msg = f"text at {size:.1f}pt, under {floor:.1f}pt for a viewer "
+                    msg += f"{ctx.settings.viewing_distance:g} slide heights away"
+                else:
+                    msg = f"text at {size:.1f}pt, under {floor:g}pt"
+                out.append(finding(ctx, "OVS101", msg, slide.number, clip(small[0].text)))
     return out
 
 

@@ -32,6 +32,7 @@ class Settings:
     render_as: str = "powerpoint"  # "powerpoint": shrink-to-fit frozen at its stored scale; "libreoffice": as-is
     vision: bool = False
     min_font_pt: float = 10.0
+    viewing_distance: float = 0.0  # OVS101: farthest viewer, in slide heights; 0 applies min_font_pt alone
     max_words: int = 90
     max_bullets: int = 4  # items at one level of one list
     max_bullet_lines: int = 2  # rendered lines per bullet

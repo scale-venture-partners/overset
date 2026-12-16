@@ -35,6 +35,21 @@ def test_small_text_is_reported_at_its_effective_size(builder, make_deck):
     assert f.message == "text at 8.0pt, under 10pt" and f.snippet == "Fine print"
 
 
+def test_a_viewing_distance_raises_the_floor_to_a_legible_visual_angle(builder, make_deck):
+    builder.text("Fine print", size=14)
+    deck = make_deck(builder)
+    assert check("OVS101", deck) == []
+    # 7.5 in slide at 4 slide heights: x-height of 0.2 degrees needs about 16.4pt.
+    (f,) = check("OVS101", deck, Settings(viewing_distance=4))
+    assert f.message == "text at 14.0pt, under 16.4pt for a viewer 4 slide heights away"
+
+
+def test_a_viewing_distance_never_lowers_the_configured_floor(builder, make_deck):
+    builder.text("Fine print", size=9)
+    (f,) = check("OVS101", make_deck(builder), Settings(viewing_distance=1))
+    assert f.message == "text at 9.0pt, under 10pt"
+
+
 def test_shrink_to_fit_counts_against_the_floor(builder, make_deck):
     from pptx.oxml.ns import qn
 
