@@ -88,7 +88,7 @@ A three-slide demo deck for a fictional company, linted with the default setting
 | OVS002 | render | Rendered text spills out of its own frame |
 | OVS003 | render | Text from two frames is drawn on top of each other |
 | OVS004 | structure | A text frame extends past the slide edge |
-| OVS005 | structure | Shapes that line up with nothing else on the slide *(off by default)* |
+| OVS005 | structure | Shapes that line up with nothing else on the slide |
 | OVS006 | structure | Content weighted heavily to one side of the slide *(off by default)* |
 | OVS007 | structure | Too little empty space on the slide *(off by default)* |
 | OVS008 | render | A slide far busier (edge density) than the rest of its deck *(off by default)* |
@@ -240,7 +240,7 @@ found from the deck's folder upward. Flags override it.
 ```toml
 select = ["OVS0", "OVS1"]           # omit for every default-on rule
 ignore = ["OVS203"]
-extend-select = ["OVS301", "OVS005"]  # turn on off-by-default rules
+extend-select = ["OVS301", "OVS006"]  # turn on off-by-default rules
 extend-ignore = []
 fonts = ["Inter"]                   # by family: "Inter Medium" is Inter
 palette = ["20211B", "F7F5F2", "00C756"]

@@ -88,7 +88,7 @@ changes are tracked as separate issues.
 | <a id="ovs220"></a>OVS220 colour-only-series | on | strong principle, weak detection | WCAG 2.2 SC 1.4.1 (Level A); detection covers only clear cases | keep |
 | <a id="ovs221"></a>OVS221 auto-advancing-slide | on | moderate | WCAG 2.2 SC 2.2.1 (Level A), by analogy to a time limit | keep |
 | <a id="ovs222"></a>OVS222 looping-animation | on | moderate | WCAG 2.2 SC 2.2.2 (Level A) | keep |
-| <a id="ovs005"></a>OVS005 misaligned (4 pt) | off | none | pragmatic floor | keep off |
+| <a id="ovs005"></a>OVS005 misaligned (4 pt) | on | none | pragmatic floor; no study ties it to harm | on by maintainer decision; calibrate against labels |
 | <a id="ovs006"></a>OVS006 unbalanced-layout (0.05) | off | weak | combined balance uncorrelated with human ratings | keep off; prefer horizontal-only |
 | <a id="ovs202"></a>OVS202 image-distorted (2%) | on | weak | a detection floor, not a harm threshold | tier by severity |
 | <a id="ovs201"></a>OVS201 empty-placeholder | off | none | harm is edit-time clutter only | info level or remove |

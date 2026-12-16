@@ -55,13 +55,11 @@ def _alignment_miss(s, others, tol):
     "misaligned",
     "Shapes that line up with nothing else on the slide",
     "structure",
-    default=False,
     explanation="A shape whose left, centre and right edges, and top, middle and bottom edges, all miss "
     "every other shape's by more than `align-tolerance-pt` (default 4pt) sits off any grid the slide has. "
     "Alignment is one input to the interface aesthetics measures of Ngo, Teo & Byrne (2003); this names the "
     "shapes that sit off every other edge, once per slide. When an edge misses another by under 12pt the "
-    "message says so: that is usually a slip. Slides with fewer than three shapes are skipped. Off by "
-    "default until calibrated.",
+    "message says so: that is usually a slip. Slides with fewer than three shapes are skipped.",
 )
 def misaligned(ctx):
     out, tol = [], ctx.settings.align_tolerance_pt * EMU_PER_PT
