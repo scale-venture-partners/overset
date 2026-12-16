@@ -232,7 +232,8 @@ def _lists(paragraphs):
     "A list with more items than an audience will hold",
     "structure",
     explanation="Counts sibling bullets: items at one level under one parent. Kosslyn et al. (2012) found "
-    "lists of more than four items in 91% of 140 sampled decks. Paragraphs count as bullets when they show "
+    "lists of more than four items in 91% of 140 sampled decks, counting a deck if any slide had one; "
+    "the four is a working-memory heuristic the paper does not test. Paragraphs count as bullets when they show "
     "a bullet or a number, stated or inherited from the layout. Limit: `max-bullets` (default 4).",
 )
 def too_many_bullets(ctx):
@@ -253,7 +254,8 @@ def too_many_bullets(ctx):
     "bullet-depth",
     "Bullets nested deeper than an audience can follow",
     "structure",
-    explanation="Kosslyn et al. (2012) found lists nested past a shallow hierarchy in 86% of sampled decks. "
+    explanation="Kosslyn et al. (2012) found long lists without a hierarchy of at most four items per level in "
+    "86% of sampled decks; the paper does not test a depth limit. "
     "Reported once per text frame, at its deepest bullet. Limit: `max-bullet-depth` levels (default 2).",
 )
 def bullet_depth(ctx):

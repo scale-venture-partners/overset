@@ -347,7 +347,8 @@ def _line_count(words) -> int:
     "A bullet that runs to more lines than an audience will read",
     "render",
     explanation="Counts the lines a bullet paragraph renders on. Kosslyn et al. (2012) found bullets of "
-    "more than two lines in 91% of 140 sampled decks. Limit: `max-bullet-lines` (default 2).",
+    "more than two lines in 91% of 140 sampled decks, counting a deck if any slide had one; the paper "
+    "calls two lines a heuristic and does not test it. Limit: `max-bullet-lines` (default 2).",
 )
 def long_bullet(ctx):
     out, tol, limit = [], ctx.settings.tolerance_emu, ctx.settings.max_bullet_lines

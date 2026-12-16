@@ -8,9 +8,9 @@ approximated by a measurement that needs no model.
 - OVS009 (for OVS404, text over a busy image): edge density of the background inside a text frame,
   with the words themselves masked out.
 - OVS111 (for OVS402, weak hierarchy): body text set at least as large as the title. Kosslyn et al.
-  (2012) found text more salient than the title in 29% of decks.
+  (2012) found titles not typographically distinct in 9% of decks.
 - OVS112 (for OVS406, inconsistent style): a slide whose fonts or title size the rest of its deck
-  doesn't use (Kosslyn: changes that carry no information in 72% of decks).
+  doesn't use (Kosslyn: changes that signal nothing in 72% of decks, 56% scored liberally).
 
 All are off by default: the evidence supports the measures, not thresholds, and calibrating them
 needs labelled slides (#20). The vision rules remain available.
@@ -152,8 +152,8 @@ def busy_behind_text(ctx):
     "Body text set as large as the title",
     "structure",
     default=False,
-    explanation="The title should be the first thing the eye lands on; Kosslyn et al. (2012) found text "
-    "more salient than the title in 29% of decks. Reports a slide whose title is not larger than its "
+    explanation="The title should be the first thing the eye lands on; Kosslyn et al. (2012) found titles "
+    "not typographically distinct in 9% of decks. Reports a slide whose title is not larger than its "
     "largest other text by `min-title-ratio` (default 1.0: not larger at all). Sizes are effective ones, "
     "inherited sizes resolved. Off by default: a large number or quote can be a slide's point by design.",
 )
@@ -187,7 +187,8 @@ def weak_title_hierarchy(ctx):
     "structure",
     default=False,
     explanation="Consistency lets the audience read changes as meaning; Kosslyn et al. (2012) found "
-    "changes that carry none in 72% of decks. Reports a slide that uses a font family no other slide "
+    "changes that signal nothing in 72% of decks (56% scored liberally; the rule also covers auditory "
+    "changes and transitions). Reports a slide that uses a font family no other slide "
     "uses, or whose title size is more than 15% off the deck's most common title size. Decks of fewer "
     "than five slides are skipped. Off by default until calibrated.",
 )
