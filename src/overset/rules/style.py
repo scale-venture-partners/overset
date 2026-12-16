@@ -116,9 +116,11 @@ def emphasis_overuse(ctx):
     "underline-not-link",
     "Underlined text that is not a link",
     "structure",
+    default=False,
     explanation="On a slide, underlining reads as a link; Kosslyn et al. (2012) found underlining of any kind in "
     "46% of sampled decks (26% scored liberally); the paper does not single out non-links. "
-    "A run with a hyperlink or a click action is a link. Reported once per text frame.",
+    "A run with a hyperlink or a click action is a link. Reported once per text frame. "
+    "Off by default: the evidence is web convention, not slides (docs/evidence.md).",
 )
 def underline_not_link(ctx):
     out = []
@@ -176,10 +178,11 @@ def too_many_colors(ctx):
     "saturated-blue-text",
     "Text in a vivid saturated blue",
     "structure",
+    default=False,
     explanation="The eye focuses saturated blue less sharply than other hues, so thin strokes in it look "
     "blurred; Kosslyn et al. (2012) found saturated blue text or graphics in 55% of sampled decks (43% scored "
     "liberally). Checks colours stated "
-    "as RGB. Reported once per text frame.",
+    "as RGB. Reported once per text frame. Off by default: the evidence is prevalence, not harm.",
 )
 def saturated_blue_text(ctx):
     out = []
@@ -203,11 +206,13 @@ def _red_blue(a: str, b: str) -> bool:
     "red-blue-adjacent",
     "Saturated red and blue side by side",
     "structure",
+    default=False,
     explanation="Saturated red and blue focus at different depths in the eye, so where they meet they seem "
     "to sit at different distances and the edge shimmers (chromostereopsis); Kosslyn et al. (2012) found it "
     "in 36% of sampled decks (24% scored liberally). "
     "Reports red text on a blue fill (or the reverse) and red and blue filled shapes "
-    "that touch or overlap. Checks colours stated as RGB.",
+    "that touch or overlap. Checks colours stated as RGB. Off by default: the evidence is prevalence "
+    "and theory, not harm, and touching shapes are often fine.",
 )
 def red_blue_adjacent(ctx):
     out, tol = [], ctx.settings.tolerance_emu

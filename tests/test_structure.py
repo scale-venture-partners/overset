@@ -108,6 +108,17 @@ def test_a_filled_placeholder_is_not(builder, make_deck):
     assert check("OVS201", make_deck(builder)) == []
 
 
+def test_a_slight_stretch_is_info_and_a_large_one_a_warning(builder, make_deck):
+    builder.picture(size=(400, 200), w=4.3, h=2)  # 7% wide
+    builder.picture(size=(400, 200), y=3, w=4, h=4)  # 50% short
+    slight, large = check("OVS202", make_deck(builder))
+    assert (slight.severity, large.severity) == ("info", "warning")
+
+
+def test_rules_without_evidence_are_off_by_default():
+    assert not any(REGISTRY[c].default for c in ("OVS107", "OVS109", "OVS110", "OVS201", "OVS211"))
+
+
 def test_a_stretched_picture_is_reported_and_a_proportional_one_is_not(builder, make_deck):
     builder.picture(size=(400, 200), w=4, h=2)
     builder.picture(size=(400, 200), y=4, w=4, h=4)
@@ -311,6 +322,14 @@ def test_slides_sharing_a_title_are_reported_against_the_first(builder, make_dec
     ]
 
 
+def test_a_continued_title_is_not_a_duplicate(builder, make_deck):
+    _titled(builder, "Pipeline (cont.)")
+    _titled(builder, "Pipeline (cont.)")
+    _titled(builder, "Roadmap (continued)")
+    _titled(builder, "Roadmap (continued)")
+    assert check("OVS205", make_deck(builder)) == []
+
+
 def test_an_empty_title_is_not_a_duplicate(builder, make_deck):
     builder.new_slide(layout=5)
     builder.new_slide(layout=5)
@@ -448,6 +467,17 @@ def test_sections_left_with_default_names_are_reported_at_their_first_slide(buil
         (1, "section 'Default Section' has a default name"),
         (4, "section 'Untitled section' has a default name"),
         (None, "section 'Untitled Section' has a default name"),
+    ]
+
+
+def test_a_numbered_section_name_is_a_default(builder, make_deck):
+    for _ in range(3):
+        builder.new_slide()
+    _sections(builder, [("Section 1", [0]), ("Section 12", [1]), ("Sections", [2])])
+    found = check("OVS208", make_deck(builder))
+    assert [f.message for f in found] == [
+        "section 'Section 1' has a default name",
+        "section 'Section 12' has a default name",
     ]
 
 

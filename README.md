@@ -83,13 +83,13 @@ overset --explain OVS002
 | OVS104 | render | Text too close in tone to what is behind it (sampled from pixels) |
 | OVS105 | structure | More than `max-font-families` (2) typeface families in the deck *(off by default)* |
 | OVS106 | structure | A whole paragraph set in bold, italic or capitals |
-| OVS107 | structure | Underlined text that isn't a link |
+| OVS107 | structure | Underlined text that isn't a link *(off by default)* |
 | OVS108 | structure | More than `max-colors` (6) distinct text and fill colours on a slide *(off by default)* |
-| OVS109 | structure | Text in a vivid saturated blue |
-| OVS110 | structure | Saturated red and blue side by side (red text on blue, or touching red and blue shapes) |
+| OVS109 | structure | Text in a vivid saturated blue *(off by default)* |
+| OVS110 | structure | Saturated red and blue side by side (red text on blue, or touching red and blue shapes) *(off by default)* |
 | OVS111 | structure | Body text set as large as the title *(off by default)* |
 | OVS112 | structure | A slide whose fonts or title size the rest of the deck doesn't use *(off by default)* |
-| OVS201 | structure | A placeholder left empty |
+| OVS201 | structure | A placeholder left empty *(off by default)* |
 | OVS202 | structure | A picture stretched out of its aspect ratio |
 | OVS203 | structure | More words on a slide than an audience will read (a coarse backstop; OVS209–211 are the specific checks) |
 | OVS204 | structure | A slide with no title (no title placeholder, or an empty one) |
@@ -99,7 +99,7 @@ overset --explain OVS002
 | OVS208 | structure | A section left with PowerPoint's default name ("Default Section", "Untitled Section") |
 | OVS209 | structure | A list with more than `max-bullets` (4) items at one level |
 | OVS210 | render | A bullet that renders on more than `max-bullet-lines` (2) lines |
-| OVS211 | structure | Bullets nested more than `max-bullet-depth` (2) levels deep |
+| OVS211 | structure | Bullets nested more than `max-bullet-depth` (2) levels deep *(off by default)* |
 | OVS212 | structure | A screen reader's reading order doesn't follow the layout, or the title isn't read first |
 | OVS301 | structure | Two consecutive slides use the same layout *(off by default)* |
 | OVS401–406 | vision | Clutter, weak hierarchy, misalignment, text over busy images, monotonous sequences, a slide that doesn't belong *(opt-in)* |

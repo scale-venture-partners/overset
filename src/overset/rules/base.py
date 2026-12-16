@@ -56,8 +56,10 @@ def rule(code, name, summary, kind, explanation="", default=True, severity="warn
     return wrap
 
 
-def finding(ctx: Context, code: str, message: str, slide: int | None, snippet: str = "", **kw) -> Finding:
-    return Finding(code, message, slide, REGISTRY[code].severity, snippet, **kw)
+def finding(
+    ctx: Context, code: str, message: str, slide: int | None, snippet: str = "", severity: str | None = None, **kw
+) -> Finding:
+    return Finding(code, message, slide, severity or REGISTRY[code].severity, snippet, **kw)
 
 
 def clip(text: str, n: int = 80) -> str:
