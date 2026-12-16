@@ -98,6 +98,7 @@ overset --explain OVS002
 | OVS207 | structure | A table with no header row |
 | OVS208 | structure | A section left with PowerPoint's default name ("Default Section", "Untitled Section") |
 | OVS213 | structure | A file whose Title property is empty |
+| OVS214 | structure | A table with merged or split cells |
 | OVS209 | structure | A list with more than `max-bullets` (4) items at one level |
 | OVS210 | render | A bullet that renders on more than `max-bullet-lines` (2) lines |
 | OVS211 | structure | Bullets nested more than `max-bullet-depth` (2) levels deep *(off by default)* |

@@ -1,4 +1,4 @@
-"""Accessibility rules (OVS204-OVS208, OVS212, OVS213): what Microsoft's Accessibility Checker reports --
+"""Accessibility rules (OVS204-OVS208, OVS212-OVS214): what Microsoft's Accessibility Checker reports --
 slide titles, alt text, table headers, section names, reading order -- and the document title.
 Measured from the .pptx."""
 
@@ -124,6 +124,27 @@ def table_without_header(ctx):
         for shape in slide.shapes:
             if shape.kind == "table" and not shape.from_layout and shape.header_row is False:
                 out.append(finding(ctx, "OVS207", f"table '{shape.label}' has no header row", slide.number))
+    return out
+
+
+@rule(
+    "OVS214",
+    "merged-table-cells",
+    "A table with merged cells",
+    "structure",
+    explanation="Screen readers and keyboard navigation rely on a table being a plain grid; Microsoft's "
+    "Accessibility Checker warns about tables with merged or split cells. Reported once per table, with "
+    "the number of cells involved.",
+)
+def merged_table_cells(ctx):
+    out = []
+    for slide in ctx.deck.slides:
+        for shape in slide.shapes:
+            if shape.kind == "table" and not shape.from_layout and shape.merged_cells:
+                n = shape.merged_cells
+                out.append(
+                    finding(ctx, "OVS214", f"table '{shape.label}' has {n} merged cell{'s' * (n != 1)}", slide.number)
+                )
     return out
 
 

@@ -76,6 +76,8 @@ changes are tracked as separate issues.
 | <a id="ovs207"></a>OVS207 table-without-header | on | strong | WCAG 1.3.1, Microsoft checker | keep |
 | <a id="ovs208"></a>OVS208 default-section-name | on | weak | vendor advice only | info level |
 | <a id="ovs212"></a>OVS212 reading-order | on | moderate principle | cutoff unvalidated, conservative | keep |
+| <a id="ovs213"></a>OVS213 missing-document-title | on | moderate | WCAG 2.2 SC 2.4.2 and Section 508 apply to the document title | keep |
+| <a id="ovs214"></a>OVS214 merged-table-cells | on | moderate | Microsoft's checker warns on merged or split cells | keep |
 | <a id="ovs005"></a>OVS005 misaligned (4 pt) | off | none | pragmatic floor | keep off |
 | <a id="ovs006"></a>OVS006 unbalanced-layout (0.05) | off | weak | combined balance uncorrelated with human ratings | keep off; prefer horizontal-only |
 | <a id="ovs202"></a>OVS202 image-distorted (2%) | on | weak | a detection floor, not a harm threshold | tier by severity |

@@ -442,6 +442,16 @@ def test_a_table_without_a_header_row_is_reported(builder, make_deck):
     assert f.message == f"table '{bare.name}' has no header row"
 
 
+def test_a_table_with_merged_cells_is_reported_once_with_its_count(builder, make_deck):
+    builder.new_slide()
+    plain = builder.slide.shapes.add_table(2, 2, Inches(1), Inches(1), Inches(4), Inches(1))
+    merged = builder.slide.shapes.add_table(3, 3, Inches(1), Inches(3), Inches(4), Inches(1))
+    merged.table.cell(0, 0).merge(merged.table.cell(0, 2))
+    assert plain.table.cell(0, 0).is_merge_origin is False
+    (f,) = check("OVS214", make_deck(builder))
+    assert f.message == f"table '{merged.name}' has 3 merged cells"
+
+
 def _sections(builder, sections):
     """Give the deck PowerPoint's sections: [(name, [0-based slide indexes])]."""
     from lxml import etree

@@ -67,7 +67,7 @@ def list_rules(stream=None) -> None:
 
 EVIDENCE_URL = "https://github.com/scale-venture-partners/overset/blob/main/docs/evidence.md"
 # Rules with a row in docs/evidence.md, each anchored as #ovs101.
-EVIDENCE_ROWS = frozenset(f"OVS{n:03d}" for n in (*range(1, 10), *range(101, 113), *range(201, 213), 301))
+EVIDENCE_ROWS = frozenset(f"OVS{n:03d}" for n in (*range(1, 10), *range(101, 113), *range(201, 215), 301))
 
 
 def explain(code: str, stream=None) -> int:

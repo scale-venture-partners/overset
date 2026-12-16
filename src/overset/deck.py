@@ -109,6 +109,7 @@ class Shape:
     alt_text: str = ""  # the shape's description (cNvPr/@descr)
     decorative: bool = False  # marked decorative in PowerPoint, so it needs no alt text
     header_row: bool | None = None  # tables: the first row is marked as a header row
+    merged_cells: int = 0  # tables: cells that are merged into, or the origin of, a merge
     paragraphs: list[Paragraph] = field(default_factory=list)  # text frames, non-empty paragraphs only
 
     @property
@@ -496,7 +497,9 @@ def _shape(shape, from_layout=False, t: Transform = IDENTITY, group: str | None 
         out.text_area = _text_area(out.box, shape.text_frame)
     elif kind == "table":
         out.header_row = bool(shape.table.first_row)
-        cells = [c.text_frame for row in shape.table.rows for c in row.cells]
+        grid = [c for row in shape.table.rows for c in row.cells]
+        out.merged_cells = sum(c.is_merge_origin or c.is_spanned for c in grid)
+        cells = [c.text_frame for c in grid]
         out.text = "\n".join(c.text for c in cells)
         out.runs = [r for c in cells for r in _runs(c)]
     if kind == "picture":
