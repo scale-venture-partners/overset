@@ -62,6 +62,8 @@ changes are tracked as separate issues.
 | <a id="ovs110"></a>OVS110 red-blue-adjacent | off | weak | prevalence count plus chromostereopsis theory | lower severity |
 | <a id="ovs111"></a>OVS111 weak-title-hierarchy (1.0) | off | moderate principle, no threshold | a logical minimum only | keep off |
 | <a id="ovs112"></a>OVS112 off-style-slide | off | none | no source for the tolerances | keep off |
+| <a id="ovs113"></a>OVS113 tight-tracking | off | weak to moderate | Arditi & Cho 2005 (6 readers) tested added spacing only | keep off |
+| <a id="ovs114"></a>OVS114 line-spacing-extremes | off | weak | Rello 2016: only the extremes impaired readability, marginally | keep off |
 | <a id="ovs203"></a>OVS203 too-many-words (90) | on | weak | no evidence for 90; about 23 s of reading | label as a heuristic; reading-time measure |
 | <a id="ovs209"></a>OVS209 too-many-bullets (4) | on | weak | memory research, not slide lists | loosen or keep as heuristic |
 | <a id="ovs210"></a>OVS210 long-bullet (2 lines) | on | weak | direction supported, threshold untested | keep as heuristic |

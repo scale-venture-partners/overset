@@ -867,3 +867,29 @@ def test_a_bubble_chart_scaled_by_width_is_reported(builder, make_deck):
     size.set("val", "w")
     (f,) = check("OVS218", make_deck(builder))
     assert f.message == f"chart '{frame.name}' sizes its bubbles by width"
+
+
+def test_condensed_small_text_is_reported_and_large_or_normal_text_is_not(builder, make_deck):
+    def condense(box, spc):
+        box.text_frame.paragraphs[0].runs[0]._r.get_or_add_rPr().set("spc", str(spc))
+
+    tight = builder.text("Fine print", size=10)
+    condense(tight, -100)
+    condense(builder.text("Headline", y=2, size=32), -100)
+    condense(builder.text("Open", y=3, size=10), 50)
+    (f,) = check("OVS113", make_deck(builder))
+    assert f.message == f"10pt text condensed by 1pt in '{tight.name}'" and not REGISTRY["OVS113"].default
+
+
+def test_line_spacing_beyond_the_extremes_is_reported(builder, make_deck):
+    def spaced(text, y, ratio):
+        box = builder.text(text, y=y, size=14)
+        box.text_frame.paragraphs[0].line_spacing = ratio
+        return box
+
+    tight = spaced("Squeezed", 0.5, 0.7)
+    spaced("Single", 1.5, 1.0)
+    spaced("Airy", 2.5, 2.0)
+    found = check("OVS114", make_deck(builder))
+    assert [f.message for f in found][0] == f"line spacing 70% in '{tight.name}'"
+    assert len(found) == 2 and not REGISTRY["OVS114"].default

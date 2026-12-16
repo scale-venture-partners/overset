@@ -89,6 +89,8 @@ overset --explain OVS002
 | OVS110 | structure | Saturated red and blue side by side (red text on blue, or touching red and blue shapes) *(off by default)* |
 | OVS111 | structure | Body text set as large as the title *(off by default)* |
 | OVS112 | structure | A slide whose fonts or title size the rest of the deck doesn't use *(off by default)* |
+| OVS113 | structure | Text under 14pt with negative character spacing *(off by default)* |
+| OVS114 | structure | Line spacing under 90% or over 180% of single *(off by default)* |
 | OVS201 | structure | A placeholder left empty *(off by default)* |
 | OVS202 | structure | A picture stretched out of its aspect ratio |
 | OVS203 | structure | More words on a slide than an audience will read (a coarse backstop; OVS209–211 are the specific checks) |

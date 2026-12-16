@@ -75,6 +75,7 @@ class Paragraph:
     level: int  # 0-based outline level
     bulleted: bool  # shows a bullet or a number, stated or inherited
     emphasis: tuple[str, ...] = ()  # "bold", "italic", "all caps": set on every run of the paragraph
+    line_spacing: float | None = None  # stated as a multiple of single spacing; None when inherited or exact
 
 
 @dataclass
@@ -88,6 +89,7 @@ class Run:
     underline: bool = False  # only when stated
     link: bool = False  # a hyperlink or click action
     face: str | None = None  # the font actually used: stated or inherited, theme fonts resolved
+    spacing_pt: float | None = None  # stated character spacing; negative is condensed
 
 
 @dataclass
@@ -395,7 +397,9 @@ def _paragraphs(text_frame, chain: list | None) -> list[Paragraph]:
                     bullet = True
         if bullet is None:
             bullet = Styles.bulleted(chain, level) if chain else False
-        out.append(Paragraph(text, level, bullet, _emphasis(paragraph, text)))
+        spacing = paragraph.line_spacing
+        multiple = spacing if isinstance(spacing, float) else None  # a Length is an exact size in points
+        out.append(Paragraph(text, level, bullet, _emphasis(paragraph, text), multiple))
     return out
 
 
@@ -424,6 +428,7 @@ def _runs(text_frame, chain: list | None = None, theme: dict | None = None) -> l
                     underline=bool(run.font.underline),
                     link=rpr is not None and rpr.find(qn("a:hlinkClick")) is not None,
                     face=theme.get(written[:6], None) if written.startswith("+") else written,
+                    spacing_pt=int(rpr.get("spc")) / 100 if rpr is not None and rpr.get("spc") else None,
                 )
             )
     return runs

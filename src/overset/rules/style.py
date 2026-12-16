@@ -236,3 +236,55 @@ def red_blue_adjacent(ctx):
                     message = f"'{a.label}' (#{a.fill}) and '{b.label}' (#{b.fill}) meet"
                     out.append(finding(ctx, "OVS110", message, slide.number))
     return out
+
+
+SMALL_TEXT_PT = 14  # below this, letter spacing limits how small text can be read
+MIN_LINE_SPACING, MAX_LINE_SPACING = 0.9, 1.8  # multiples of single spacing
+
+
+@rule(
+    "OVS113",
+    "tight-tracking",
+    "Small text with its letters squeezed together",
+    "structure",
+    default=False,
+    explanation="Arditi & Cho (2005) found the spacing between letters, not serifs, was the main limit on "
+    "how small text could be read (6 readers); they tested only added spacing, so squeezing is an "
+    "inference. Reports text under 14pt with negative character spacing. Off by default: weak evidence.",
+)
+def tight_tracking(ctx):
+    out = []
+    for slide in ctx.deck.slides:
+        for shape in slide.shapes:
+            tight = [r for r in shape.runs if r.spacing_pt and r.spacing_pt < 0 and (r.size_pt or 99) < SMALL_TEXT_PT]
+            if tight and not shape.from_layout:
+                r = tight[0]
+                message = f"{r.size_pt:g}pt text condensed by {-r.spacing_pt:g}pt in '{shape.label}'"
+                out.append(finding(ctx, "OVS113", message, slide.number, clip(r.text)))
+    return out
+
+
+@rule(
+    "OVS114",
+    "line-spacing-extremes",
+    "Line spacing tighter than 0.9 or looser than 1.8 times single",
+    "structure",
+    default=False,
+    explanation="In Rello et al. (CHI 2016, 104 readers) spacings between 0.8 and 1.8 times the default made "
+    "no difference to reading speed, but the two extremes impaired readability. Reports a stated "
+    "percentage line spacing under 90% or over 180%. Exact point spacing and inherited spacing are not "
+    "checked. Off by default: one study, a marginal effect.",
+)
+def line_spacing_extremes(ctx):
+    out = []
+    for slide in ctx.deck.slides:
+        for shape in slide.shapes:
+            odd = [
+                p
+                for p in shape.paragraphs
+                if p.line_spacing is not None and not MIN_LINE_SPACING <= p.line_spacing <= MAX_LINE_SPACING
+            ]
+            if odd and not shape.from_layout:
+                message = f"line spacing {odd[0].line_spacing:.0%} in '{shape.label}'"
+                out.append(finding(ctx, "OVS114", message, slide.number, clip(odd[0].text)))
+    return out
