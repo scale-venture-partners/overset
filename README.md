@@ -63,6 +63,22 @@ overset --explain OVS002
 
 **Exit codes:** `0` clean, `1` findings, `2` usage or file error.
 
+## Examples
+
+A three-slide demo deck for a fictional company, linted with the default settings. Every highlight below is an overset finding; nothing was marked by hand. Regenerate with `uv run scripts/readme_examples.py OUT_DIR`.
+
+**Text that is too small, too faint and too long**
+
+![Slide 1 with three findings highlighted](docs/images/example-slide-1.png)
+
+**A chart that exaggerates and a picture that is stretched**
+
+![Slide 2 with four findings highlighted](docs/images/example-slide-2.png)
+
+**Text that overflows, runs off the slide and overlaps**
+
+![Slide 3 with five findings highlighted](docs/images/example-slide-3.png)
+
 ## Rules
 
 | Code | Kind | Rule |
