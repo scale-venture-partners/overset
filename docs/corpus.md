@@ -33,6 +33,9 @@ does the same on demand (Actions, "Corpus", Run workflow).
 | [Slides-Align](https://huggingface.co/datasets/Yqy6/Slides-Align) | 18 | Decks made by AI slide products: three from each of six products with `.pptx` output | MIT (the dataset); the decks are outputs of commercial products |
 | [Datacluster multi-domain PowerPoint](https://huggingface.co/datasets/Dataclusterlabspvtltd/multi-domain-powerpoint-presentation-dataset) | 3 | Topic decks; the three smallest | CC-BY-4.0 |
 
+Zenodo10K comes from the PPTAgent paper (Zheng et al., 2025, arXiv:2501.03936) and Slides-Align from
+SlidesGen-Bench (Yang et al., 2026, arXiv:2601.09487). Please cite them if you use these sets.
+
 Slides-Align products without `.pptx` output (NotebookLM produces PDFs) are left out. The products
 are picked at random, seeded, from those with at least three decks under the size cap.
 
@@ -41,8 +44,10 @@ are picked at random, seeded, from those with at least three decks under the siz
 - **Fetched on demand, never committed.** Decks are downloaded from their sources when needed; the
   repository holds only the manifest, with each deck's source, licence, URL and (for Zenodo) DOI, so
   attribution travels with the list.
-- **Used here, safe to redistribute with attribution:** Zenodo10K decks filtered to CC-BY-4.0 or CC0,
-  Datacluster, Slides-Align.
+- **Used here, with attribution:** Zenodo10K decks filtered to CC-BY-4.0 or CC0, and Datacluster
+  (CC-BY-4.0: credit Datacluster Labs).
+- **Used here for research only:** Slides-Align. The dataset is MIT, but its card says the decks may be
+  subject to the AI products' own terms of service and are for research purposes only.
 - **Internal use only until their terms are clear, and not fetched by the script:**
   pptx-format-error-200 (no licence stated), SlidesBench and the derived preference_ppt (a SlideShare
   scrape), pptx_collection_templates (apparently commercial template sites), and the CC0 claims of

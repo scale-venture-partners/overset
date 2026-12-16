@@ -28,6 +28,7 @@ class DeckBuilder:
     def __init__(self):
         self.prs = Presentation()
         self.prs.slide_width, self.prs.slide_height = W, H
+        self.prs.core_properties.title = "Test deck"
         self.slide = None
 
     def new_slide(self, layout=6):

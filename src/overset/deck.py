@@ -163,6 +163,7 @@ class Deck:
     height: int
     slides: list[Slide]
     sections: list[Section] = field(default_factory=list)
+    title: str = ""
 
     @property
     def frame(self) -> Box:
@@ -544,4 +545,5 @@ def load(path: str | Path) -> Deck:
             shapes += _shapes([s for s in inherited if not s.is_placeholder], from_layout=True, ctx=ctx)
         hidden = slide._element.get("show") in ("0", "false")
         slides.append(Slide(number, slide.slide_layout.name, shapes, hidden))
-    return Deck(path, int(prs.slide_width), int(prs.slide_height), slides, _sections(prs))
+    title = prs.core_properties.title or ""
+    return Deck(path, int(prs.slide_width), int(prs.slide_height), slides, _sections(prs), title)

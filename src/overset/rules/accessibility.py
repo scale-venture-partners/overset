@@ -1,5 +1,6 @@
-"""Accessibility rules (OVS204-OVS208, OVS212): what Microsoft's Accessibility Checker reports --
-slide titles, alt text, table headers, section names, reading order. Measured from the .pptx."""
+"""Accessibility rules (OVS204-OVS208, OVS212, OVS213): what Microsoft's Accessibility Checker reports --
+slide titles, alt text, table headers, section names, reading order -- and the document title.
+Measured from the .pptx."""
 
 from __future__ import annotations
 
@@ -147,6 +148,22 @@ def default_section_name(ctx):
             first = section.slides[0] if section.slides else None
             out.append(finding(ctx, "OVS208", f"section '{name}' has a default name", first))
     return out
+
+
+@rule(
+    "OVS213",
+    "missing-document-title",
+    "The presentation has no title in its properties",
+    "structure",
+    explanation="The title in the file's properties (File > Info > Title) is what a screen reader, a "
+    "browser tab and a file search show for the file. WCAG 2.2 SC 2.4.2 asks for a descriptive title, and "
+    "Section 508 applies it to a document's title, not to each slide's. Reported when the property is "
+    "empty or blank.",
+)
+def missing_document_title(ctx):
+    if ctx.deck.title.strip():
+        return []
+    return [finding(ctx, "OVS213", "the file's Title property is empty", None)]
 
 
 def kendall_tau(order: list[int]) -> float:

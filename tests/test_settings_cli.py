@@ -71,6 +71,19 @@ def test_list_rules_and_explain(capsys):
     assert cli.main(["--explain", "OVS999"]) == 2
 
 
+def test_explain_links_to_the_evidence_row_of_every_rule_that_has_one(capsys):
+    import re
+    from pathlib import Path
+
+    page = (Path(__file__).parent.parent / "docs" / "evidence.md").read_text()
+    anchored = {a.upper() for a in re.findall(r'<a id="(ovs\d{3})"></a>', page)}
+    assert anchored == cli.EVIDENCE_ROWS
+    assert cli.main(["--explain", "OVS101"]) == 0
+    assert f"Evidence: {cli.EVIDENCE_URL}#ovs101" in capsys.readouterr().out
+    assert cli.main(["--explain", "OVS401"]) == 0
+    assert "Evidence:" not in capsys.readouterr().out
+
+
 def test_usage_errors_exit_2(tmp_path, capsys):
     assert cli.main([]) == 2
     (tmp_path / "notes.md").write_text("x")

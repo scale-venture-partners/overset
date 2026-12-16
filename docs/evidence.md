@@ -50,37 +50,37 @@ changes are tracked as separate issues.
 
 | Rule | Default | Grade | Verdict on the default | Recommend |
 |---|---|---|---|---|
-| OVS101 text-too-small (10 pt) | on | strong framework, moderate threshold | supported for personal-screen reading only | keep as a floor; add a viewing-distance profile |
-| OVS102 off-brand-font | opt-in | n/a | policy rule, no research needed | keep opt-in |
-| OVS103 off-palette-color | opt-in | n/a | policy rule | keep opt-in |
-| OVS104 low-contrast (4.5:1, 3:1) | on | strong | supported (WCAG 1.4.3, Section 508) | keep |
-| OVS105 too-many-font-families (2) | off | none | not supported | keep off |
-| OVS106 emphasis-overuse | on | weak to moderate | partly supported; bold/italic and the 10-word cut untested | keep, low severity |
-| OVS107 underline-not-link | off | weak | web convention only | info level |
-| OVS108 too-many-colors (6) | off | none | not supported; rank-eval points the other way | keep off or remove |
-| OVS109 saturated-blue-text | off | weak | prevalence count only | lower severity |
-| OVS110 red-blue-adjacent | off | weak | prevalence count plus chromostereopsis theory | lower severity |
-| OVS111 weak-title-hierarchy (1.0) | off | moderate principle, no threshold | a logical minimum only | keep off |
-| OVS112 off-style-slide | off | none | no source for the tolerances | keep off |
-| OVS203 too-many-words (90) | on | weak | no evidence for 90; about 23 s of reading | label as a heuristic; reading-time measure |
-| OVS209 too-many-bullets (4) | on | weak | memory research, not slide lists | loosen or keep as heuristic |
-| OVS210 long-bullet (2 lines) | on | weak | direction supported, threshold untested | keep as heuristic |
-| OVS211 bullet-depth (2) | off | none | no study tests a depth limit | keep off |
-| OVS301 repeated-layout | off | none | literature favours consistency | remove or keep off |
-| OVS007 crowded-slide | off | none | corpus percentile | keep off |
-| OVS008 cluttered-slide | off | weak | metric defensible, threshold untested | keep off |
-| OVS009 busy-behind-text | off | moderate principle, none for metric | edge density unvalidated | keep off |
-| OVS204 missing-slide-title | on | moderate | Microsoft checker plus WCAG 2.4.6 by analogy | keep |
-| OVS205 duplicate-slide-title | on | weak | nothing says titles must be unique | info level |
-| OVS206 missing-alt-text | on | strong | WCAG 1.1.1, Microsoft checker | keep |
-| OVS207 table-without-header | on | strong | WCAG 1.3.1, Microsoft checker | keep |
-| OVS208 default-section-name | on | weak | vendor advice only | info level |
-| OVS212 reading-order | on | moderate principle | cutoff unvalidated, conservative | keep |
-| OVS005 misaligned (4 pt) | off | none | pragmatic floor | keep off |
-| OVS006 unbalanced-layout (0.05) | off | weak | combined balance uncorrelated with human ratings | keep off; prefer horizontal-only |
-| OVS202 image-distorted (2%) | on | weak | a detection floor, not a harm threshold | tier by severity |
-| OVS201 empty-placeholder | off | none | harm is edit-time clutter only | info level or remove |
-| OVS001 / 002 / 004 / 003 | on | n/a | objective defects | keep; validate by precision |
+| <a id="ovs101"></a>OVS101 text-too-small (10 pt) | on | strong framework, moderate threshold | supported for personal-screen reading only | keep as a floor; add a viewing-distance profile |
+| <a id="ovs102"></a>OVS102 off-brand-font | opt-in | n/a | policy rule, no research needed | keep opt-in |
+| <a id="ovs103"></a>OVS103 off-palette-color | opt-in | n/a | policy rule | keep opt-in |
+| <a id="ovs104"></a>OVS104 low-contrast (4.5:1, 3:1) | on | strong | supported (WCAG 1.4.3, Section 508) | keep |
+| <a id="ovs105"></a>OVS105 too-many-font-families (2) | off | none | not supported | keep off |
+| <a id="ovs106"></a>OVS106 emphasis-overuse | on | weak to moderate | partly supported; bold/italic and the 10-word cut untested | keep, low severity |
+| <a id="ovs107"></a>OVS107 underline-not-link | off | weak | web convention only | info level |
+| <a id="ovs108"></a>OVS108 too-many-colors (6) | off | none | not supported; rank-eval points the other way | keep off or remove |
+| <a id="ovs109"></a>OVS109 saturated-blue-text | off | weak | prevalence count only | lower severity |
+| <a id="ovs110"></a>OVS110 red-blue-adjacent | off | weak | prevalence count plus chromostereopsis theory | lower severity |
+| <a id="ovs111"></a>OVS111 weak-title-hierarchy (1.0) | off | moderate principle, no threshold | a logical minimum only | keep off |
+| <a id="ovs112"></a>OVS112 off-style-slide | off | none | no source for the tolerances | keep off |
+| <a id="ovs203"></a>OVS203 too-many-words (90) | on | weak | no evidence for 90; about 23 s of reading | label as a heuristic; reading-time measure |
+| <a id="ovs209"></a>OVS209 too-many-bullets (4) | on | weak | memory research, not slide lists | loosen or keep as heuristic |
+| <a id="ovs210"></a>OVS210 long-bullet (2 lines) | on | weak | direction supported, threshold untested | keep as heuristic |
+| <a id="ovs211"></a>OVS211 bullet-depth (2) | off | none | no study tests a depth limit | keep off |
+| <a id="ovs301"></a>OVS301 repeated-layout | off | none | literature favours consistency | remove or keep off |
+| <a id="ovs007"></a>OVS007 crowded-slide | off | none | corpus percentile | keep off |
+| <a id="ovs008"></a>OVS008 cluttered-slide | off | weak | metric defensible, threshold untested | keep off |
+| <a id="ovs009"></a>OVS009 busy-behind-text | off | moderate principle, none for metric | edge density unvalidated | keep off |
+| <a id="ovs204"></a>OVS204 missing-slide-title | on | moderate | Microsoft checker plus WCAG 2.4.6 by analogy | keep |
+| <a id="ovs205"></a>OVS205 duplicate-slide-title | on | weak | nothing says titles must be unique | info level |
+| <a id="ovs206"></a>OVS206 missing-alt-text | on | strong | WCAG 1.1.1, Microsoft checker | keep |
+| <a id="ovs207"></a>OVS207 table-without-header | on | strong | WCAG 1.3.1, Microsoft checker | keep |
+| <a id="ovs208"></a>OVS208 default-section-name | on | weak | vendor advice only | info level |
+| <a id="ovs212"></a>OVS212 reading-order | on | moderate principle | cutoff unvalidated, conservative | keep |
+| <a id="ovs005"></a>OVS005 misaligned (4 pt) | off | none | pragmatic floor | keep off |
+| <a id="ovs006"></a>OVS006 unbalanced-layout (0.05) | off | weak | combined balance uncorrelated with human ratings | keep off; prefer horizontal-only |
+| <a id="ovs202"></a>OVS202 image-distorted (2%) | on | weak | a detection floor, not a harm threshold | tier by severity |
+| <a id="ovs201"></a>OVS201 empty-placeholder | off | none | harm is edit-time clutter only | info level or remove |
+| <a id="ovs001"></a><a id="ovs002"></a><a id="ovs003"></a><a id="ovs004"></a>OVS001 / 002 / 004 / 003 | on | n/a | objective defects | keep; validate by precision |
 
 ## Viewing distance and OVS101
 

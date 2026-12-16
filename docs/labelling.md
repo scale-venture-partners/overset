@@ -67,7 +67,8 @@ For other rules, use the rule's explanation (`overset --explain OVS…`) as the 
 ## Other labelled sets
 
 `score_labels.py` scores any sheet in this format. The dataset survey's pptx-format-error-200 (200
-original/perturbed slide pairs, about 60 hand-checked, covering overlap, overflow, font size,
-alignment, out-of-bounds and density) could be converted to it for a first check of OVS001-OVS004,
-OVS101 and OVS203. Its licence is not stated, so it is for internal use only and is not fetched by
+original/perturbed slide pairs) injects synthetic perturbations of six kinds: size, position, z-order,
+font size, font and italic. Overlap, overflow and out-of-bounds can arise only as side effects of the
+size and position changes, so it can serve as a first check of OVS001-OVS004 and OVS101, with a caveat:
+recall on injected faults says little about precision on real decks. Its licence is not stated, so it is for internal use only and is not fetched by
 any script here.

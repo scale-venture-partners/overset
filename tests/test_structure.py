@@ -486,6 +486,17 @@ def test_a_deck_without_sections_has_nothing_to_name(builder, make_deck):
     assert make_deck(builder).sections == [] and check("OVS208", make_deck(builder)) == []
 
 
+def test_a_blank_title_property_is_reported_once_for_the_file(builder, make_deck):
+    builder.prs.core_properties.title = "  "
+    (f,) = check("OVS213", make_deck(builder))
+    assert f.slide is None and f.message == "the file's Title property is empty"
+
+
+def test_a_file_with_a_title_property_passes(builder, make_deck):
+    builder.prs.core_properties.title = "Q3 board update"
+    assert check("OVS213", make_deck(builder)) == []
+
+
 def test_a_list_of_six_bullets_is_too_many(builder, make_deck):
     builder.bullets([(f"Point {i}", 0) for i in range(1, 7)])
     (f,) = check("OVS209", make_deck(builder))

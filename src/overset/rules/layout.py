@@ -1,6 +1,6 @@
 """Layout measures computed from shape boxes: alignment, balance and whitespace.
 
-These follow Ngo, Teo & Byrne's (2003) interface aesthetics measures (moderate evidence) and the
+These follow Ngo, Teo & Byrne's (2003) interface aesthetics measures (weak evidence; see docs/evidence.md) and the
 verifiable layout rewards of AeSlides (2026, preprint). No study gives slide-specific thresholds,
 so each rule is off by default and its threshold is a setting, chosen from the starter corpus's
 distribution (docs/corpus.md) rather than from evidence; calibrating them is #20's job.
@@ -58,9 +58,10 @@ def _alignment_miss(s, others, tol):
     default=False,
     explanation="A shape whose left, centre and right edges, and top, middle and bottom edges, all miss "
     "every other shape's by more than `align-tolerance-pt` (default 4pt) sits off any grid the slide has. "
-    "Ngo, Teo & Byrne (2003) count distinct alignment lines; this names the shapes that add one, once per "
-    "slide. When an edge misses another by under 12pt the message says so: that is usually a slip. Slides "
-    "with fewer than three shapes are skipped. Off by default until calibrated.",
+    "Alignment is one input to the interface aesthetics measures of Ngo, Teo & Byrne (2003); this names the "
+    "shapes that sit off every other edge, once per slide. When an edge misses another by under 12pt the "
+    "message says so: that is usually a slip. Slides with fewer than three shapes are skipped. Off by "
+    "default until calibrated.",
 )
 def misaligned(ctx):
     out, tol = [], ctx.settings.align_tolerance_pt * EMU_PER_PT
