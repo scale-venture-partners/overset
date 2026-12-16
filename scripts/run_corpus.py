@@ -21,10 +21,10 @@ import csv
 import json
 import sys
 import traceback
-from dataclasses import asdict
 from pathlib import Path
 
 from overset.engine import lint
+from overset.report import finding_dict
 from overset.rules import load_rules
 from overset.rules.base import REGISTRY
 from overset.settings import Settings
@@ -53,7 +53,7 @@ def run(data: Path, render: bool) -> tuple[list[dict], list[dict]]:
                 "rendered": result.rendered,
                 "skipped": result.skipped,
                 "notes": result.notes,
-                "findings": [asdict(f) for f in result.findings],
+                "findings": [finding_dict(f) for f in result.findings],
             }
         )
     return results, crashes

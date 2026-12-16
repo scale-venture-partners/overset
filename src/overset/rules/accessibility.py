@@ -28,7 +28,9 @@ def missing_slide_title(ctx):
         if title is None:
             out.append(finding(ctx, "OVS204", "no title placeholder", slide.number))
         elif not title.text.strip():
-            out.append(finding(ctx, "OVS204", f"title placeholder '{title.label}' is empty", slide.number))
+            out.append(
+                finding(ctx, "OVS204", f"title placeholder '{title.label}' is empty", slide.number, shapes=[title])
+            )
     return out
 
 
@@ -55,7 +57,11 @@ def duplicate_slide_title(ctx):
         if not key or key.endswith(CONTINUED_SUFFIXES):
             continue
         if key in first:
-            out.append(finding(ctx, "OVS205", f"same title as slide {first[key]}", slide.number, clip(text)))
+            out.append(
+                finding(
+                    ctx, "OVS205", f"same title as slide {first[key]}", slide.number, clip(text), shapes=[slide.title]
+                )
+            )
         else:
             first[key] = slide.number
     return out
@@ -100,12 +106,14 @@ def missing_alt_text(ctx):
             shape = (missing or named)[0]
             what = "has no alt text" if missing else "has a file name for alt text"
             alt = clip(" ".join(shape.alt_text.split()))
-            out.append(finding(ctx, "OVS206", f"{shape.graphic} '{shape.label}' {what}", slide.number, alt))
+            out.append(
+                finding(ctx, "OVS206", f"{shape.graphic} '{shape.label}' {what}", slide.number, alt, shapes=[shape])
+            )
         elif missing or named:
             counts = [f"{len(missing)} with none"] * bool(missing) + [f"{len(named)} with a file name"] * bool(named)
             names = ", ".join(f"'{s.label}'" for s in missing + named)
             message = f"{len(missing) + len(named)} visuals need alt text ({', '.join(counts)}): {names}"
-            out.append(finding(ctx, "OVS206", clip(message, 200), slide.number))
+            out.append(finding(ctx, "OVS206", clip(message, 200), slide.number, shapes=missing + named))
     return out
 
 
@@ -123,7 +131,9 @@ def table_without_header(ctx):
     for slide in ctx.deck.slides:
         for shape in slide.shapes:
             if shape.kind == "table" and not shape.from_layout and shape.header_row is False:
-                out.append(finding(ctx, "OVS207", f"table '{shape.label}' has no header row", slide.number))
+                out.append(
+                    finding(ctx, "OVS207", f"table '{shape.label}' has no header row", slide.number, shapes=[shape])
+                )
     return out
 
 
@@ -143,7 +153,13 @@ def merged_table_cells(ctx):
             if shape.kind == "table" and not shape.from_layout and shape.merged_cells:
                 n = shape.merged_cells
                 out.append(
-                    finding(ctx, "OVS214", f"table '{shape.label}' has {n} merged cell{'s' * (n != 1)}", slide.number)
+                    finding(
+                        ctx,
+                        "OVS214",
+                        f"table '{shape.label}' has {n} merged cell{'s' * (n != 1)}",
+                        slide.number,
+                        shapes=[shape],
+                    )
                 )
     return out
 
@@ -281,7 +297,9 @@ def reading_order(ctx):
         title = slide.title
         if title in shapes and shapes[0] is not title:
             n = shapes.index(title) + 1
-            out.append(finding(ctx, "OVS212", f"the title is read {_ordinal(n)}, not first", slide.number))
+            out.append(
+                finding(ctx, "OVS212", f"the title is read {_ordinal(n)}, not first", slide.number, shapes=[title])
+            )
         if len(shapes) < 3:
             continue
         boxes = [s.box for s in shapes]
@@ -289,7 +307,7 @@ def reading_order(ctx):
         if tau < floor:
             first = ", ".join(f"'{s.label}'" for s in shapes[:3])
             message = f"reading order follows the layout poorly (tau {tau:.2f}, under {floor:g}); read first: {first}"
-            out.append(finding(ctx, "OVS212", message, slide.number))
+            out.append(finding(ctx, "OVS212", message, slide.number, shapes=shapes))
     return out
 
 

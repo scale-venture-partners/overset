@@ -142,7 +142,7 @@ def busy_behind_text(ctx):
                 score = background_busyness(image, shape.box, words, page.dpi)
                 if score is not None and score > limit:
                     message = f"busy background behind '{shape.label}' (edge density {score:.0%})"
-                    out.append(finding(ctx, "OVS009", message, page.number, clip(shape.text)))
+                    out.append(finding(ctx, "OVS009", message, page.number, clip(shape.text), shapes=[shape]))
     return out
 
 
@@ -165,7 +165,7 @@ def weak_title_hierarchy(ctx):
         if not title_sizes:
             continue
         body = [
-            (r.size_pt, r.text)
+            (r.size_pt, r.text, s)
             for s in slide.shapes
             if s is not title and not s.from_layout and s.placeholder not in TITLE_PLACEHOLDERS
             for r in s.runs
@@ -173,10 +173,10 @@ def weak_title_hierarchy(ctx):
         ]
         if not body:
             continue
-        top, text = max(body)
+        top, text, shape = max(body, key=lambda b: b[:2])
         if max(title_sizes) < top * ratio or (ratio == 1.0 and max(title_sizes) <= top):
             message = f"title at {max(title_sizes):g}pt, other text at {top:g}pt"
-            out.append(finding(ctx, "OVS111", message, slide.number, clip(text)))
+            out.append(finding(ctx, "OVS111", message, slide.number, clip(text), shapes=[title, shape]))
     return out
 
 
@@ -211,8 +211,14 @@ def off_style_slide(ctx):
     for s in slides:
         own = sorted(f for f in families[s.number] if uses[f] == 1)
         if own:
-            out.append(finding(ctx, "OVS112", f"uses {', '.join(own)}, which no other slide does", s.number))
+            users = [
+                sh
+                for sh in s.shapes
+                if not sh.from_layout and any(r.face and font_family(r.face) in own for r in sh.runs)
+            ]
+            message = f"uses {', '.join(own)}, which no other slide does"
+            out.append(finding(ctx, "OVS112", message, s.number, shapes=users))
         if common and s.number in title_size and abs(title_size[s.number] / common[0][0] - 1) > 0.15:
             message = f"title at {title_size[s.number]:g}pt, against the deck's usual {common[0][0]}pt"
-            out.append(finding(ctx, "OVS112", message, s.number))
+            out.append(finding(ctx, "OVS112", message, s.number, shapes=[s.title]))
     return out

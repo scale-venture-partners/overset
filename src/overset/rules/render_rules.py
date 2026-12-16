@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from overset.deck import Box
+from overset.deck import Box, bounds
 from overset.rules.base import clip, finding, rule
 
 EMU_PER_INCH = 914_400
@@ -42,14 +42,27 @@ def _owners(word, shapes, tol):
 METRIC_SLACK = 0.3
 
 
-def fits(frame: Box, word, tol: int) -> bool:
+def _past(frame: Box, word, tol: int) -> dict[str, int]:
+    """How far a word passes each edge of the frame beyond what is allowed; negative inside."""
     v = max(tol, round(METRIC_SLACK * word.box.h))
-    return (
-        word.box.x >= frame.x - tol
-        and word.box.right <= frame.right + tol
-        and word.box.y >= frame.y - v
-        and word.box.bottom <= frame.bottom + v
-    )
+    return {
+        "top": frame.y - v - word.box.y,
+        "bottom": word.box.bottom - frame.bottom - v,
+        "left": frame.x - tol - word.box.x,
+        "right": word.box.right - frame.right - tol,
+    }
+
+
+def fits(frame: Box, word, tol: int) -> bool:
+    return max(_past(frame, word, tol).values()) <= 0
+
+
+def overflow_pt(frame: Box, words, tol: int) -> dict[str, float]:
+    """Points to move each edge out by for the words to fit. Rounded up with 0.1pt to spare, since
+    LibreOffice snaps positions to 1/100 mm."""
+    past = [_past(frame, w, tol) for w in words]
+    worst = {edge: max(p[edge] for p in past) for edge in past[0]}
+    return {edge: (d // 1270 + 2) / 10 for edge, d in worst.items() if d > 0}
 
 
 def ink(word) -> Box:
@@ -63,6 +76,11 @@ def ink(word) -> Box:
     """
     top, bottom = round(0.28 * word.box.h), round(0.05 * word.box.h)
     return Box(word.box.x, word.box.y + top, word.box.w, max(word.box.h - top - bottom, 1))
+
+
+def _overlap(a: Box, b: Box) -> Box:
+    x, y = max(a.x, b.x), max(a.y, b.y)
+    return Box(x, y, min(a.right, b.right) - x, min(a.bottom, b.bottom) - y)
 
 
 def _distance(frame: Box, word) -> int:
@@ -141,6 +159,27 @@ def _by_block(words):
     return blocks
 
 
+def _page_owners(ctx, page) -> list:
+    """The frame each of the page's words belongs to, in order."""
+    shapes = ctx.deck.slides[page.number - 1].shapes if page.number <= len(ctx.deck.slides) else []
+    return assign_owners(page.words, shapes, ctx.settings.tolerance_emu)
+
+
+def _by_owner(pairs) -> list[tuple]:
+    """(frame, its items) for each frame in `pairs` of (frame or None, item)."""
+    owned = {}
+    for owner, item in pairs:
+        if owner is not None:
+            owned.setdefault(id(owner), (owner, []))[1].append(item)
+    return list(owned.values())
+
+
+def measure_text_extents(ctx) -> None:
+    for page in ctx.render.pages:
+        for shape, words in _by_owner(zip(_page_owners(ctx, page), page.words, strict=True)):
+            shape.text_extent = bounds([w.box for w in words])
+
+
 def _text(words) -> str:
     return clip(" ".join(w.text for w in words))
 
@@ -157,6 +196,7 @@ def _text(words) -> str:
 def text_off_slide(ctx):
     out, frame, tol = [], ctx.deck.frame, ctx.settings.tolerance_emu
     for page in ctx.render.pages:
+        owners = dict(zip(map(id, page.words), _page_owners(ctx, page), strict=True))
         for words in _by_block([w for w in page.words if not fits(frame, w, tol)]).values():
             edges = []
             for w in words:
@@ -169,7 +209,19 @@ def text_off_slide(ctx):
                 if w.box.right > frame.right + tol:
                     edges.append("right")
             edge = "/".join(sorted(set(edges)))
-            out.append(finding(ctx, "OVS001", f"text runs off the {edge} of the slide", page.number, _text(words)))
+            owned = _by_owner((owners[id(w)], w) for w in words)
+            out.append(
+                finding(
+                    ctx,
+                    "OVS001",
+                    f"text runs off the {edge} of the slide",
+                    page.number,
+                    _text(words),
+                    shapes=[s for s, _ in owned],
+                    shape_measured=[{"overflow_pt": overflow_pt(frame, ws, tol)} for _, ws in owned],
+                    measured={"overflow_pt": overflow_pt(frame, words, tol)},
+                )
+            )
     return out
 
 
@@ -187,18 +239,19 @@ def text_off_slide(ctx):
 def text_overflows_frame(ctx):
     out, tol = [], ctx.settings.tolerance_emu
     for page in ctx.render.pages:
-        shapes = ctx.deck.slides[page.number - 1].shapes if page.number <= len(ctx.deck.slides) else []
-        spilled = defaultdict(list)
-        for word, owner in zip(page.words, assign_owners(page.words, shapes, tol), strict=True):
-            if owner is None or owner.auto_grow or fits(owner.box, word, tol):
-                continue
-            spilled[owner.label].append(word)
-        for name, words in spilled.items():
-            out.append(finding(ctx, "OVS002", f"text spills out of '{name}'", page.number, _text(words)))
+        spilled = [
+            (o, w)
+            for o, w in zip(_page_owners(ctx, page), page.words, strict=True)
+            if o is not None and not o.auto_grow and not fits(o.box, w, tol)
+        ]
+        for shape, words in _by_owner(spilled):
+            message = f"text spills out of '{shape.label}'"
+            measured = {"overflow_pt": overflow_pt(shape.box, words, tol)}
+            out.append(finding(ctx, "OVS002", message, page.number, _text(words), shapes=[shape], measured=measured))
     return out
 
 
-def colliding_pairs(inks: list[Box], owners: list[str]) -> dict[tuple[str, str], tuple[int, int]]:
+def colliding_pairs(inks: list[Box], owners: list) -> dict[tuple, tuple[int, int]]:
     """Pairs of words from different owners whose ink overlaps by more than 5% of
     the smaller word: for each pair of owners, the first such pair of word
     indices (i < j, in reading order).
@@ -208,7 +261,7 @@ def colliding_pairs(inks: list[Box], owners: list[str]) -> dict[tuple[str, str],
     comparisons rather than n squared.
     """
     order = sorted(range(len(inks)), key=lambda k: inks[k].y)
-    hits: dict[tuple[str, str], tuple[int, int]] = {}
+    hits: dict[tuple, tuple[int, int]] = {}
     for pos, a in enumerate(order):
         for b in order[pos + 1 :]:
             if inks[b].y >= inks[a].bottom:
@@ -234,13 +287,15 @@ def colliding_pairs(inks: list[Box], owners: list[str]) -> dict[tuple[str, str],
     "their interleaved lines into one block, which is exactly the case to catch.",
 )
 def text_collision(ctx):
-    out, tol = [], ctx.settings.tolerance_emu
+    out = []
     for page in ctx.render.pages:
-        shapes = ctx.deck.slides[page.number - 1].shapes if page.number <= len(ctx.deck.slides) else []
-        words = page.words
-        owners = [_owner_name(o, w) for o, w in zip(assign_owners(words, shapes, tol), words, strict=True)]
-        hits = colliding_pairs([ink(w) for w in words], owners)
-        for (x, y), (i, j) in sorted(hits.items()):
+        words, frames = page.words, _page_owners(ctx, page)
+        inks = [ink(w) for w in words]
+        # Identity, not name or file id: a generated deck can repeat both. Blocks are negative, so never an id().
+        keys = [-1 - w.block if o is None else id(o) for o, w in zip(frames, words, strict=True)]
+        names = [_owner_name(o, w) for o, w in zip(frames, words, strict=True)]
+        pairs = [(*sorted((names[i], names[j])), i, j) for i, j in colliding_pairs(inks, keys).values()]
+        for x, y, i, j in sorted(pairs):
             a, b = words[i], words[j]
             out.append(
                 finding(
@@ -249,6 +304,8 @@ def text_collision(ctx):
                     f"'{x}' and '{y}' are drawn over each other",
                     page.number,
                     clip(f"{a.text} / {b.text}", 120),
+                    shapes=[s for s in (frames[i], frames[j]) if s is not None],
+                    measured={"first_overlap_pt": _overlap(inks[i], inks[j]).points()},
                 )
             )
     return out
@@ -369,7 +426,12 @@ def long_bullet(ctx):
                 lines = _line_count(ws)
                 if paragraph.bulleted and lines > limit:
                     message = f"a bullet in '{shape.label}' runs to {lines} lines, over {limit}"
-                    out.append(finding(ctx, "OVS210", message, page.number, clip(paragraph.text)))
+                    measured = {"paragraph": paragraph.index, "lines": lines, "max_lines": limit}
+                    out.append(
+                        finding(
+                            ctx, "OVS210", message, page.number, clip(paragraph.text), shapes=[shape], measured=measured
+                        )
+                    )
     return out
 
 
@@ -388,10 +450,11 @@ def long_bullet(ctx):
 def low_contrast(ctx):
     from PIL import Image
 
-    out, tol = [], ctx.settings.tolerance_emu
+    out = []
     for page in ctx.render.pages:
-        shapes = ctx.deck.slides[page.number - 1].shapes if page.number <= len(ctx.deck.slides) else []
-        large = dict(zip(map(id, page.words), _large_text(page.words, shapes, tol), strict=True))
+        frames = _page_owners(ctx, page)
+        large = dict(zip(map(id, page.words), _large_text(page.words, frames), strict=True))
+        owners = dict(zip(map(id, page.words), frames, strict=True))
         with Image.open(page.image) as im:
             image = im.convert("RGB")
             hits: dict[float, list[tuple[float, list]]] = defaultdict(list)
@@ -414,7 +477,19 @@ def low_contrast(ctx):
             else:
                 message = f"{len(blocks)} text blocks under {floor:g}:1, the lowest {lowest:.1f}:1"
                 snippet = clip(" / ".join(" ".join(w.text for w in ws) for _, ws in blocks), 120)
-            out.append(finding(ctx, "OVS104", message, page.number, snippet))
+            owned = _by_owner((owners[id(w)], ratio) for ratio, ws in blocks for w in ws)
+            out.append(
+                finding(
+                    ctx,
+                    "OVS104",
+                    message,
+                    page.number,
+                    snippet,
+                    shapes=[s for s, _ in owned],
+                    shape_measured=[{"contrast": round(min(ratios), 2)} for _, ratios in owned],
+                    measured={"contrast": round(lowest, 2), "min_contrast": floor},
+                )
+            )
     return out
 
 
@@ -425,11 +500,11 @@ BOX_PER_PT = 1.3
 EMU_PER_PT = 12_700
 
 
-def _large_text(words, shapes, tol) -> list[bool]:
+def _large_text(words, owners) -> list[bool]:
     """Whether each rendered word is WCAG large text, from the run it belongs to:
     the word's frame, then the first run in that frame whose text holds it."""
     out = []
-    for word, owner in zip(words, assign_owners(words, shapes, tol), strict=True):
+    for word, owner in zip(words, owners, strict=True):
         token = _token(word.text)
         run = next((r for r in owner.runs if token and token in _norm(r.text)), None) if owner else None
         size = run.size_pt if run is not None else None

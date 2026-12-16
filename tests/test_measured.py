@@ -97,14 +97,16 @@ def test_body_text_as_large_as_the_title(builder, make_deck):
         (1, "title at 24pt, other text at 40pt"),
         (3, "title at 28pt, other text at 28pt"),
     ]
+    assert [len(f.shapes) for f in found] == [2, 2], "the title and the text that outweighs it"
 
 
 def test_a_slide_in_another_style(builder, make_deck):
     for i in range(5):
         _titled(builder, f"Slide {i}", 40, body_pt=20)
     _titled(builder, "Pasted in from another deck", 54, body_pt=20, font="Comic Sans MS")
-    messages = [(f.slide, f.message) for f in check("OVS112", make_deck(builder))]
-    assert messages == [
+    found = check("OVS112", make_deck(builder))
+    assert [[s.text for s in f.shapes] for f in found] == [["Body"], ["Pasted in from another deck"]]
+    assert [(f.slide, f.message) for f in found] == [
         (6, "uses Comic Sans MS, which no other slide does"),
         (6, "title at 54pt, against the deck's usual 40pt"),
     ]

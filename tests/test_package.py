@@ -1,11 +1,13 @@
 """The package check: what PowerPoint would offer to repair, found before anything loads the deck."""
 
+import json
 import zipfile
 
 import pytest
 
 from overset import package
 from overset.engine import lint
+from overset.report import render_json
 from overset.settings import Settings
 
 NO_TITLES = ("OVS204",)  # these decks are blank slides with no title placeholder: not what they test
@@ -64,7 +66,7 @@ def test_not_a_zip_and_no_content_types(sound, tmp_path):
     assert package.check(bare) == ["[Content_Types].xml is missing, so no part has a content type"]
 
 
-def test_an_unloadable_deck_is_a_finding_not_a_crash(sound, tmp_path):
+def test_an_unloadable_deck_is_a_finding_not_a_crash(sound, tmp_path, capsys):
     broken = rewrite(
         sound,
         tmp_path / "jpg.pptx",
@@ -80,6 +82,8 @@ def test_an_unloadable_deck_is_a_finding_not_a_crash(sound, tmp_path):
     result = lint(broken, Settings(render=False))
     assert [f.code for f in result.findings] == ["OVS000"] and result.findings[0].slide is None
     assert "could not be loaded" in result.notes[0] and "so no other rule ran" in result.notes[0]
+    render_json([result])
+    assert json.loads(capsys.readouterr().out)[0]["slide_width_pt"] is None
 
 
 def test_a_loadable_deck_with_a_package_problem_still_gets_every_rule(builder, tmp_path):

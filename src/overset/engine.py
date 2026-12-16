@@ -12,6 +12,7 @@ from overset import deck as deck_mod
 from overset import package as package_mod
 from overset import render as render_mod
 from overset.rules.base import REGISTRY, Finding
+from overset.rules.render_rules import measure_text_extents
 from overset.settings import Settings
 
 
@@ -33,6 +34,8 @@ class Result:
     rendered: bool
     skipped: list[str] = field(default_factory=list)  # codes that could not run, and why
     notes: list[str] = field(default_factory=list)
+    width: int | None = None  # slide size, EMU; None if the deck could not be loaded
+    height: int | None = None
 
     def sorted(self) -> list[Finding]:
         return sorted(self.findings, key=lambda f: (f.slide or 0, f.code))
@@ -59,7 +62,7 @@ def lint(path: str | Path, settings: Settings, workdir: Path | None = None, visi
         result = Result(Path(path), package, 0, rendered=False)
         result.notes.append(f"the deck could not be loaded ({type(e).__name__}: {e}), so no other rule ran")
         return result
-    result = Result(Path(path), list(package), len(deck.slides), rendered=False)
+    result = Result(Path(path), list(package), len(deck.slides), rendered=False, width=deck.width, height=deck.height)
     codes = [c for c in codes if c != "OVS000"]
     if vision_backend is None and any(REGISTRY[c].kind == "vision" for c in codes):
         vision_backend = decisions.resolve(
@@ -82,6 +85,7 @@ def lint(path: str | Path, settings: Settings, workdir: Path | None = None, visi
                     as_powerpoint=settings.render_as == "powerpoint",
                 )
                 result.rendered = True
+                measure_text_extents(ctx)
                 result.notes += ctx.render.notes
             except render_mod.RenderError as e:
                 # Structure rules still run; the render rules are reported as skipped, not passed.

@@ -32,6 +32,7 @@ def truncated_value_axis(ctx):
             "OVS215",
             f"{shape.graphic} '{shape.label}' starts its value axis at {c.value_axis_min:g}",
             slide.number,
+            shapes=[shape],
         )
         for slide, shape in _charts(ctx)
         if (c := shape.chart).value_axis_min and c.value_axis_min > 0 and "bar" in c.plots
@@ -48,7 +49,9 @@ def truncated_value_axis(ctx):
 )
 def inverted_value_axis(ctx):
     return [
-        finding(ctx, "OVS216", f"{shape.graphic} '{shape.label}' has its value axis reversed", slide.number)
+        finding(
+            ctx, "OVS216", f"{shape.graphic} '{shape.label}' has its value axis reversed", slide.number, shapes=[shape]
+        )
         for slide, shape in _charts(ctx)
         if shape.chart.value_axis_inverted
     ]
@@ -66,7 +69,7 @@ def inverted_value_axis(ctx):
 )
 def three_d_chart(ctx):
     return [
-        finding(ctx, "OVS217", f"{shape.graphic} '{shape.label}' is drawn in 3D", slide.number)
+        finding(ctx, "OVS217", f"{shape.graphic} '{shape.label}' is drawn in 3D", slide.number, shapes=[shape])
         for slide, shape in _charts(ctx)
         if shape.chart.three_d
     ]
@@ -84,7 +87,9 @@ def three_d_chart(ctx):
 )
 def bubble_size_by_width(ctx):
     return [
-        finding(ctx, "OVS218", f"{shape.graphic} '{shape.label}' sizes its bubbles by width", slide.number)
+        finding(
+            ctx, "OVS218", f"{shape.graphic} '{shape.label}' sizes its bubbles by width", slide.number, shapes=[shape]
+        )
         for slide, shape in _charts(ctx)
         if shape.chart.bubble_size_by_width
     ]
@@ -112,7 +117,7 @@ def low_contrast_graphic(ctx):
         if weak:
             worst, ratio = min(weak.items(), key=lambda kv: kv[1])
             message = f"{shape.graphic} '{shape.label}': #{worst} is {ratio:.1f}:1 on #{background}, under {floor:g}:1"
-            out.append(finding(ctx, "OVS219", message, slide.number))
+            out.append(finding(ctx, "OVS219", message, slide.number, shapes=[shape]))
     return out
 
 
@@ -128,7 +133,13 @@ def low_contrast_graphic(ctx):
 )
 def colour_only_series(ctx):
     return [
-        finding(ctx, "OVS220", f"{shape.graphic} '{shape.label}' separates its series by colour alone", slide.number)
+        finding(
+            ctx,
+            "OVS220",
+            f"{shape.graphic} '{shape.label}' separates its series by colour alone",
+            slide.number,
+            shapes=[shape],
+        )
         for slide, shape in _charts(ctx)
         if shape.chart.colour_only
     ]

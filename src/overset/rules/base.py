@@ -14,10 +14,11 @@ content and structure, OVS3xx deck rhythm, OVS4xx vision.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from overset.deck import Shape
     from overset.engine import Context
 
 
@@ -29,6 +30,9 @@ class Finding:
     severity: str = "warning"
     snippet: str = ""
     confidence: float | None = None  # vision findings only
+    shapes: list[Shape] = field(default_factory=list)  # the shapes it is about
+    measured: dict = field(default_factory=dict)  # the numbers behind the message
+    shape_measured: list[dict] = field(default_factory=list)  # the same per shape, when a finding has several
 
 
 @dataclass

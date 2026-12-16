@@ -61,6 +61,43 @@ overset --list-rules
 overset --explain OVS002
 ```
 
+`--format json` also gives the shapes each finding is about and, for the rules in the table below, the numbers
+behind its message, so a script or an agent can make the fix:
+
+```json
+{
+  "code": "OVS002",
+  "message": "text spills out of 'Priorities'",
+  "slide": 3,
+  "shapes": [
+    {
+      "id": 3, "source": "slide", "path": [1], "name": "Priorities", "group": null,
+      "box_pt": {"x": 57.6, "y": 122.4, "w": 374.4, "h": 72.0}, "rotation": 0.0,
+      "text_extent_pt": {"x": 64.66, "y": 127.36, "w": 343.8, "h": 143.32},
+      "measured": {}
+    }
+  ],
+  "measured": {"overflow_pt": {"bottom": 69.4}}
+}
+```
+
+- Keys ending in `_pt` are in points on the slide, so convert them before writing to a shape inside a group.
+- `path` finds the shape in its `source` (`slide`, `layout` or `master`): `[5, 0]` is the first shape in the
+  group at python-pptx's `slide.shapes[5]`. Use it rather than `id` or `name`, which a generated deck may repeat.
+- `text_extent_pt` is where the shape's text was drawn, `null` without a render.
+- `shapes` is empty when a finding matches no particular shape.
+
+| Rule | `measured` |
+|---|---|
+| OVS001, OVS002 | `overflow_pt`: how far the text runs past each edge of the slide (OVS001) or its frame (OVS002) |
+| OVS003 | `first_overlap_pt`: where the first two colliding words overlap |
+| OVS101 | `size_pt` (after shrink-to-fit), `min_size_pt`, `font_scale` |
+| OVS104 | `contrast`, `min_contrast` |
+| OVS210 | `paragraph` (0-based), `lines`, `max_lines` |
+
+Lint again after each fix: `path` changes when shapes are added or removed, and centred text moves as its frame
+grows. `overflow_pt` is not reliable for rotated shapes.
+
 **Exit codes:** `0` clean, `1` findings, `2` usage or file error.
 
 ## Examples

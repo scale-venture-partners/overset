@@ -27,6 +27,7 @@ from pptx import Presentation
 from pptx.enum.dml import MSO_COLOR_TYPE, MSO_FILL
 from pptx.enum.shapes import MSO_SHAPE_TYPE, PP_PLACEHOLDER
 from pptx.enum.text import MSO_AUTO_SIZE
+from pptx.exc import InvalidXmlError
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
 
@@ -68,6 +69,15 @@ class Box:
     def area(self) -> int:
         return max(self.w, 0) * max(self.h, 0)
 
+    def points(self) -> dict[str, float]:
+        return {k: round(v / EMU_PER_PT, 2) for k, v in vars(self).items()}
+
+
+def bounds(boxes) -> Box:
+    """The smallest box around all of `boxes`."""
+    x, y = min(b.x for b in boxes), min(b.y for b in boxes)
+    return Box(x, y, max(b.right for b in boxes) - x, max(b.bottom for b in boxes) - y)
+
 
 @dataclass
 class Paragraph:
@@ -76,6 +86,7 @@ class Paragraph:
     bulleted: bool  # shows a bullet or a number, stated or inherited
     emphasis: tuple[str, ...] = ()  # "bold", "italic", "all caps": set on every run of the paragraph
     line_spacing: float | None = None  # stated as a multiple of single spacing; None when inherited or exact
+    index: int = 0  # its place in the frame, counting empty paragraphs
 
 
 @dataclass
@@ -117,7 +128,7 @@ class Shape:
     auto_grow: bool = False  # the frame resizes to its text, so text past it is not overflow
     image_size: tuple[float, float] | None = None  # pictures: the visible (cropped) source, in pixels
     text_area: Box | None = None  # text frames: the box less its inner margins, where text can go
-    from_layout: bool = False  # drawn by the layout or master, not the slide
+    source: str = "slide"  # the part that draws it: "slide", "layout" or "master"; ids are unique only within one
     group: str | None = None  # the outermost group this shape sits in, if any
     graphic: str | None = None  # a visual that needs alt text: "picture", "chart", "SmartArt graphic", "object"
     alt_text: str = ""  # the shape's description (cNvPr/@descr)
@@ -126,6 +137,15 @@ class Shape:
     merged_cells: int = 0  # tables: cells that are merged into, or the origin of, a merge
     chart: Chart | None = None
     paragraphs: list[Paragraph] = field(default_factory=list)  # text frames, non-empty paragraphs only
+    id: int | None = None  # the file's shape id (cNvPr/@id), python-pptx's shape_id
+    text_extent: Box | None = None  # where its text was drawn, once rendered
+    path: tuple[int, ...] = ()  # its index in the source's shapes, then in each group's
+    rotation: float = 0.0  # degrees clockwise, its groups' included; `box` is the frame before it
+    font_scale: float = 1.0  # the shrink-on-overflow scale, already applied to the runs' sizes
+
+    @property
+    def from_layout(self) -> bool:
+        return self.source != "slide"
 
     @property
     def readable(self) -> bool:
@@ -388,7 +408,7 @@ def _emphasis(paragraph, text: str) -> tuple[str, ...]:
 
 def _paragraphs(text_frame, chain: list | None) -> list[Paragraph]:
     out = []
-    for paragraph in text_frame.paragraphs:
+    for index, paragraph in enumerate(text_frame.paragraphs):
         text = "".join(r.text for r in paragraph.runs)
         if not text.strip():
             continue
@@ -405,7 +425,7 @@ def _paragraphs(text_frame, chain: list | None) -> list[Paragraph]:
             bullet = Styles.bulleted(chain, level) if chain else False
         spacing = paragraph.line_spacing
         multiple = spacing if isinstance(spacing, float) else None  # a Length is an exact size in points
-        out.append(Paragraph(text, level, bullet, _emphasis(paragraph, text), multiple))
+        out.append(Paragraph(text, level, bullet, _emphasis(paragraph, text), multiple, index))
     return out
 
 
@@ -576,7 +596,15 @@ def _chart_info(space) -> Chart:
     return out
 
 
-def _shape(shape, from_layout=False, t: Transform = IDENTITY, group: str | None = None, ctx=None) -> Shape:
+def _read(shape, name: str, default):
+    """An attribute python-pptx raises on when the file leaves it out or malforms it."""
+    try:
+        return getattr(shape, name)
+    except (InvalidXmlError, ValueError):
+        return default
+
+
+def _shape(shape, source="slide", t: Transform = IDENTITY, group: str | None = None, ctx=None) -> Shape:
     kind = "other"
     if shape.shape_type == MSO_SHAPE_TYPE.PICTURE:
         kind = "picture"
@@ -585,7 +613,8 @@ def _shape(shape, from_layout=False, t: Transform = IDENTITY, group: str | None 
     elif shape.has_text_frame:
         kind = "text"
 
-    out = Shape(name=shape.name, kind=kind, box=_box(shape, t), fill=_fill(shape), from_layout=from_layout, group=group)
+    out = Shape(name=shape.name, kind=kind, box=_box(shape, t), fill=_fill(shape), source=source, group=group)
+    out.id, out.rotation = _read(shape, "shape_id", None), _read(shape, "rotation", 0.0)
     if getattr(shape, "has_chart", False) and shape.has_chart:
         out.chart = _chart_info(shape.chart._chartSpace)
     if shape.is_placeholder:
@@ -594,6 +623,7 @@ def _shape(shape, from_layout=False, t: Transform = IDENTITY, group: str | None 
         out.quiet_placeholder = ph_type in _QUIET_PLACEHOLDERS
     if shape.has_text_frame:
         out.text = shape.text_frame.text
+        out.font_scale = _font_scale(shape.text_frame)
         styles, master = ctx or (None, None)
         chain = styles.chain(shape, master) if styles else None
         out.runs = _runs(shape.text_frame, chain, styles.theme_fonts(master) if styles else None)
@@ -615,15 +645,23 @@ def _shape(shape, from_layout=False, t: Transform = IDENTITY, group: str | None 
     return out
 
 
-def _shapes(shapes, from_layout=False, t: Transform = IDENTITY, group: str | None = None, ctx=None) -> list[Shape]:
+def _shapes(shapes, source="slide", t: Transform = IDENTITY, group: str | None = None, ctx=None) -> list[Shape]:
     """Shapes as the rules see them, with every group replaced by its children.
+    A layout's or master's placeholders are left out: the slide fills them, or they aren't drawn.
     `ctx` is (Styles, slide master), for resolving inherited sizes."""
     out = []
-    for shape in shapes:
+    for index, shape in enumerate(shapes):
+        if source != "slide" and shape.is_placeholder:
+            continue
         if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
-            out += _shapes(shape.shapes, from_layout, _child_transform(shape, t), group or shape.name, ctx)
+            found = _shapes(shape.shapes, source, _child_transform(shape, t), group or shape.name, ctx)
+            for child in found:
+                child.rotation = (child.rotation + _read(shape, "rotation", 0.0)) % 360
         else:
-            out.append(_shape(shape, from_layout, t, group, ctx))
+            found = [_shape(shape, source, t, group, ctx)]
+        for s in found:
+            s.path = (index, *s.path)
+        out += found
     return out
 
 
@@ -649,8 +687,9 @@ def load(path: str | Path) -> Deck:
         shapes = _shapes(slide.shapes, ctx=ctx)
         # The layout and master draw text too -- a footer, a logo lockup -- and
         # a renderer's words have to be attributable to some frame.
-        for inherited in (slide.slide_layout.shapes, slide.slide_layout.slide_master.shapes):
-            shapes += _shapes([s for s in inherited if not s.is_placeholder], from_layout=True, ctx=ctx)
+        layout = slide.slide_layout
+        for source, inherited in (("layout", layout.shapes), ("master", layout.slide_master.shapes)):
+            shapes += _shapes(inherited, source, ctx=ctx)
         hidden = slide._element.get("show") in ("0", "false")
         advance = [int(t.get("advTm")) for t in slide._element.iter(qn("p:transition")) if t.get("advTm")]
         loops = any(c.get("repeatCount") == "indefinite" for c in slide._element.iter(qn("p:cTn")))

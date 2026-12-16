@@ -8,16 +8,15 @@ writes to OUT_DIR:
 
     demo.pptx          the deck
     slide-N.png        each slide as LibreOffice renders it
-    findings.json      every finding overset reports, with the boxes of the shapes it names
+    findings.json      every finding overset reports, with the boxes of its shapes
 
-Nothing is hand-marked: the boxes come from the findings' own shape names and text.
+Nothing is hand-marked: the boxes come from the findings' own shapes.
 """
 
 from __future__ import annotations
 
 import io
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -149,24 +148,11 @@ def every_rule() -> Settings:
 
 
 def _boxes_of(deck, finding):
-    """The boxes of the shapes a finding names: by each quoted label; else a slide's wordiest shape for a
-    word count; else the shape whose text holds the finding's last word."""
-    slide = deck.slides[finding.slide - 1] if finding.slide else None
-    if slide is None:
-        return []
-    found = []
-    for label in re.findall(r"(?<!\w)'([^']+)'(?!\w)", finding.message):
-        found += [s.box for s in slide.shapes if s.label == label and s.box]
-    if not found and finding.code == "OVS203":
-        wordiest = max((s for s in slide.shapes if s.box), key=lambda s: len(s.text.split()))
-        found = [wordiest.box]
-    if not found and finding.snippet.split():
-        word = finding.snippet.split()[-1]
-        found = [s.box for s in slide.shapes if s.box and word in s.text.split()][:1]
-    if not found:
-        snippet = finding.snippet.rstrip("…").strip()
-        found = [s.box for s in slide.shapes if snippet and s.box and snippet[:30] in s.text][:1]
-    return found
+    """The boxes of the shapes a finding is about; for a word count, the slide's wordiest shape."""
+    if finding.code == "OVS203":
+        shapes = [s for s in deck.slides[finding.slide - 1].shapes if s.box]
+        return [max(shapes, key=lambda s: len(s.text.split())).box]
+    return [s.box for s in finding.shapes if s.box]
 
 
 def main(out: Path) -> None:

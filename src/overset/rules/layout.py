@@ -82,7 +82,7 @@ def misaligned(ctx):
         if len(misses) > 1:
             more = ", ".join(f"'{m.label}'" for m, _ in misses[1:4]) + (", ..." if len(misses) > 4 else "")
             detail = f"{len(misses)} shapes off the slide's alignment: {detail}; also {more}"
-        out.append(finding(ctx, "OVS005", detail, slide.number))
+        out.append(finding(ctx, "OVS005", detail, slide.number, shapes=[m for m, _ in misses]))
     return out
 
 

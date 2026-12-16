@@ -56,7 +56,9 @@ def frame_off_slide(ctx):
             if slide_box.contains(area, tol):
                 continue
             where = "is entirely off the slide" if not slide_box.intersection(area) else "extends past the slide edge"
-            out.append(finding(ctx, "OVS004", f"'{shape.label}' {where}", slide.number, clip(shape.text)))
+            out.append(
+                finding(ctx, "OVS004", f"'{shape.label}' {where}", slide.number, clip(shape.text), shapes=[shape])
+            )
     return out
 
 
@@ -100,7 +102,10 @@ def text_too_small(ctx):
                     msg += f"{ctx.settings.viewing_distance:g} slide heights away"
                 else:
                     msg = f"text at {size:.1f}pt, under {floor:g}pt"
-                out.append(finding(ctx, "OVS101", msg, slide.number, clip(small[0].text)))
+                sizes = {"size_pt": round(size, 2), "min_size_pt": round(floor, 2), "font_scale": shape.font_scale}
+                out.append(
+                    finding(ctx, "OVS101", msg, slide.number, clip(small[0].text), shapes=[shape], measured=sizes)
+                )
     return out
 
 
@@ -129,7 +134,14 @@ def off_brand_font(ctx):
                 ):
                     seen.add(r.font)
                     out.append(
-                        finding(ctx, "OVS102", f"font '{r.font}' is not in the brand set", slide.number, clip(r.text))
+                        finding(
+                            ctx,
+                            "OVS102",
+                            f"font '{r.font}' is not in the brand set",
+                            slide.number,
+                            clip(r.text),
+                            shapes=[s for s in slide.shapes if any(x.font == r.font for x in s.runs)],
+                        )
                     )
     return out
 
@@ -162,7 +174,18 @@ def off_palette_color(ctx):
                 if color not in seen and not _in_palette(color, palette, tol, delta_e):
                     seen.add(color)
                     out.append(
-                        finding(ctx, "OVS103", f"#{color} is not in the brand palette", slide.number, clip(where))
+                        finding(
+                            ctx,
+                            "OVS103",
+                            f"#{color} is not in the brand palette",
+                            slide.number,
+                            clip(where),
+                            shapes=[
+                                s
+                                for s in slide.shapes
+                                if not s.from_layout and color in (s.fill, *(r.color for r in s.runs))
+                            ],
+                        )
                     )
     return out
 
@@ -188,7 +211,11 @@ def empty_placeholder(ctx):
             if shape.placeholder and not shape.quiet_placeholder and shape.kind == "text" and not shape.text.strip():
                 out.append(
                     finding(
-                        ctx, "OVS201", f"empty {shape.placeholder.lower()} placeholder '{shape.label}'", slide.number
+                        ctx,
+                        "OVS201",
+                        f"empty {shape.placeholder.lower()} placeholder '{shape.label}'",
+                        slide.number,
+                        shapes=[shape],
                     )
                 )
     return out
@@ -224,7 +251,7 @@ def image_distorted(ctx):
             if beyond > limit:
                 severity = "warning" if beyond >= SEVERE_DISTORTION else "info"
                 msg = f"'{shape.label}' is stretched {distortion:.0%} out of shape"
-                out.append(finding(ctx, "OVS202", msg, slide.number, severity=severity))
+                out.append(finding(ctx, "OVS202", msg, slide.number, severity=severity, shapes=[shape]))
     return out
 
 
@@ -279,7 +306,7 @@ def too_many_bullets(ctx):
             for _, items in _lists(shape.paragraphs):
                 if len(items) > limit:
                     message = f"{len(items)} bullets in one list in '{shape.label}', over {limit}"
-                    out.append(finding(ctx, "OVS209", message, slide.number, clip(items[0].text)))
+                    out.append(finding(ctx, "OVS209", message, slide.number, clip(items[0].text), shapes=[shape]))
     return out
 
 
@@ -304,7 +331,7 @@ def bullet_depth(ctx):
             if deep:
                 deepest = max(deep, key=lambda p: p.level)
                 message = f"bullets nested {deepest.level + 1} levels deep in '{shape.label}', over {limit}"
-                out.append(finding(ctx, "OVS211", message, slide.number, clip(deepest.text)))
+                out.append(finding(ctx, "OVS211", message, slide.number, clip(deepest.text), shapes=[shape]))
     return out
 
 

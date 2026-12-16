@@ -3,6 +3,8 @@ aren't installed; CI installs them."""
 
 import re
 
+from pptx.util import Pt
+
 from conftest import needs_libreoffice
 from overset import cli
 from overset.engine import lint
@@ -35,6 +37,11 @@ def test_a_fixed_frame_too_small_for_its_text_overflows(builder, tmp_path):
     )
     result = lint(builder.save(tmp_path / "deck.pptx"), Settings(ignore=NO_TITLES))
     assert [f.code for f in result.findings] == ["OVS002"]
+    (f,) = result.findings
+    assert f.shapes[0].text_extent.bottom > f.shapes[0].box.bottom
+    assert list(f.measured["overflow_pt"]) == ["bottom"]
+    builder.slide.shapes[0].height += Pt(f.measured["overflow_pt"]["bottom"])
+    assert lint(builder.save(tmp_path / "fixed.pptx"), Settings(ignore=NO_TITLES)).findings == []
 
 
 @needs_libreoffice
@@ -84,6 +91,7 @@ def test_each_bullet_rule_fires_alone_on_its_own_case(builder, tmp_path):
     result = lint(builder.save(tmp_path / "deck.pptx"), Settings(select=("OVS209", "OVS210", "OVS211")))
     assert sorted((f.slide, f.code) for f in result.findings) == [(1, "OVS209"), (2, "OVS210"), (3, "OVS211")]
     (long,) = [f for f in result.findings if f.code == "OVS210"]
+    assert long.measured["lines"] > long.measured["max_lines"] == 2
     # How many lines it wraps to depends on the fonts installed (4 here, 5 on CI's runner); it is well over 2.
     lines = int(re.fullmatch(r"a bullet in 'Content Placeholder 2' runs to (\d+) lines, over 2", long.message)[1])
     assert lines >= 3

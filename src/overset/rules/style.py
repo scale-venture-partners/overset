@@ -107,7 +107,7 @@ def emphasis_overuse(ctx):
             if hit:
                 kinds = " and ".join(_overused(hit))
                 message = f"a whole paragraph in {kinds} in '{shape.label}'"
-                out.append(finding(ctx, "OVS106", message, slide.number, clip(hit.text)))
+                out.append(finding(ctx, "OVS106", message, slide.number, clip(hit.text), shapes=[shape]))
     return out
 
 
@@ -131,7 +131,7 @@ def underline_not_link(ctx):
             hit = next((r for r in shape.runs if r.underline and not r.link and r.text.strip()), None)
             if hit:
                 message = f"underlined text in '{shape.label}' that is not a link"
-                out.append(finding(ctx, "OVS107", message, slide.number, clip(hit.text)))
+                out.append(finding(ctx, "OVS107", message, slide.number, clip(hit.text), shapes=[shape]))
     return out
 
 
@@ -191,7 +191,7 @@ def saturated_blue_text(ctx):
             hit = next((r for r in shape.runs if r.color and r.text.strip() and colour.saturated_blue(r.color)), None)
             if hit and not shape.from_layout:
                 message = f"text in saturated blue #{hit.color} in '{shape.label}'"
-                out.append(finding(ctx, "OVS109", message, slide.number, clip(hit.text)))
+                out.append(finding(ctx, "OVS109", message, slide.number, clip(hit.text), shapes=[shape]))
     return out
 
 
@@ -222,7 +222,7 @@ def red_blue_adjacent(ctx):
             hit = next((r for r in shape.runs if shape.fill and r.color and _red_blue(r.color, shape.fill)), None)
             if hit:
                 message = f"#{hit.color} text on a #{shape.fill} fill in '{shape.label}'"
-                out.append(finding(ctx, "OVS110", message, slide.number, clip(hit.text)))
+                out.append(finding(ctx, "OVS110", message, slide.number, clip(hit.text), shapes=[shape]))
         filled = [s for s in shapes if s.fill and s.box]
         for i, a in enumerate(filled):
             for b in filled[i + 1 :]:
@@ -234,7 +234,7 @@ def red_blue_adjacent(ctx):
                 )
                 if touching and _red_blue(a.fill, b.fill):
                     message = f"'{a.label}' (#{a.fill}) and '{b.label}' (#{b.fill}) meet"
-                    out.append(finding(ctx, "OVS110", message, slide.number))
+                    out.append(finding(ctx, "OVS110", message, slide.number, shapes=[a, b]))
     return out
 
 
@@ -260,7 +260,7 @@ def tight_tracking(ctx):
             if tight and not shape.from_layout:
                 r = tight[0]
                 message = f"{r.size_pt:g}pt text condensed by {-r.spacing_pt:g}pt in '{shape.label}'"
-                out.append(finding(ctx, "OVS113", message, slide.number, clip(r.text)))
+                out.append(finding(ctx, "OVS113", message, slide.number, clip(r.text), shapes=[shape]))
     return out
 
 
@@ -286,5 +286,5 @@ def line_spacing_extremes(ctx):
             ]
             if odd and not shape.from_layout:
                 message = f"line spacing {odd[0].line_spacing:.0%} in '{shape.label}'"
-                out.append(finding(ctx, "OVS114", message, slide.number, clip(odd[0].text)))
+                out.append(finding(ctx, "OVS114", message, slide.number, clip(odd[0].text), shapes=[shape]))
     return out

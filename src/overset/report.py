@@ -7,7 +7,9 @@ import os
 import sys
 from collections import Counter
 
+from overset.deck import EMU_PER_PT, Shape
 from overset.engine import Result
+from overset.rules.base import Finding
 
 _COLOR = {"error": "\033[31m", "warning": "\033[33m", "info": "\033[36m"}
 _DIM, _BOLD, _RESET = "\033[2m", "\033[1m", "\033[0m"
@@ -46,6 +48,35 @@ def render_text(results: list[Result], stream=None, summary: bool = True) -> Non
             )
 
 
+def _shape_dict(s: Shape, measured: dict) -> dict:
+    return {
+        "id": s.id,
+        "source": s.source,
+        "path": s.path,
+        "name": s.name,
+        "group": s.group,
+        "box_pt": s.box and s.box.points(),
+        "rotation": s.rotation,
+        "text_extent_pt": s.text_extent and s.text_extent.points(),
+        "measured": measured,
+    }
+
+
+def finding_dict(f: Finding) -> dict:
+    per_shape = f.shape_measured or [{}] * len(f.shapes)
+    return {
+        "code": f.code,
+        "message": f.message,
+        "slide": f.slide,
+        "label": f"slide {f.slide}" if f.slide else None,
+        "severity": f.severity,
+        "snippet": f.snippet,
+        "confidence": f.confidence,
+        "shapes": [_shape_dict(s, m) for s, m in zip(f.shapes, per_shape, strict=True)],
+        "measured": f.measured,
+    }
+
+
 def render_json(results: list[Result], stream=None) -> None:
     stream = stream or sys.stdout
     out = []
@@ -54,21 +85,12 @@ def render_json(results: list[Result], stream=None) -> None:
             {
                 "path": str(r.path),
                 "slides": r.slides,
+                "slide_width_pt": r.width and round(r.width / EMU_PER_PT, 2),
+                "slide_height_pt": r.height and round(r.height / EMU_PER_PT, 2),
                 "rendered": r.rendered,
                 "skipped": r.skipped,
                 "notes": r.notes,
-                "findings": [
-                    {
-                        "code": f.code,
-                        "message": f.message,
-                        "slide": f.slide,
-                        "label": f"slide {f.slide}" if f.slide else None,
-                        "severity": f.severity,
-                        "snippet": f.snippet,
-                        "confidence": f.confidence,
-                    }
-                    for f in r.sorted()
-                ],
+                "findings": [finding_dict(f) for f in r.sorted()],
             }
         )
     json.dump(out, stream, indent=2)

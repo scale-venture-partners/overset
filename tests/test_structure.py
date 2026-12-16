@@ -62,15 +62,18 @@ def test_shrink_to_fit_counts_against_the_floor(builder, make_deck):
     body.append(norm)
     (f,) = check("OVS101", make_deck(builder))
     assert "8.8pt" in f.message, "14pt shown at 62.5% is 8.75pt"
+    assert f.measured == {"size_pt": 8.75, "min_size_pt": 10, "font_scale": 0.625}
 
 
 def test_fonts_are_only_checked_once_a_brand_set_is_configured(builder, make_deck):
     builder.text("Comic", font="Comic Sans MS")
     builder.text("Brand", y=3, font="Inter")
+    builder.text("Comic too", y=5, font="Comic Sans MS")
     deck = make_deck(builder)
     assert check("OVS102", deck) == []
     (f,) = check("OVS102", deck, Settings(fonts=["Inter", "Lora"]))
     assert "Comic Sans MS" in f.message
+    assert [s.text for s in f.shapes] == ["Comic", "Comic too"]
 
 
 def test_a_weight_of_a_brand_font_is_the_brand_font(builder, make_deck):
@@ -102,7 +105,9 @@ def test_a_solid_fill_off_the_palette_is_reported(builder, make_deck):
     from pptx.dml.color import RGBColor
 
     box.fill.fore_color.rgb = RGBColor.from_string("FF00FF")
+    builder.text("Same colour, as text", y=3, color="FF00FF")
     (f,) = check("OVS103", make_deck(builder), Settings(palette=["1F1F1B"]))
+    assert [s.text for s in f.shapes] == ["x", "Same colour, as text"]
     assert "FF00FF" in f.message and "fill of" in f.snippet
 
 
@@ -992,3 +997,24 @@ def test_an_animation_set_to_repeat_indefinitely_is_reported(builder, make_deck)
     _slide_element(builder, timing)
     (f,) = check("OVS222", make_deck(builder))
     assert (f.slide, f.message) == (2, "has an animation set to repeat until stopped")
+
+
+def test_rotation_includes_the_groups(builder, make_deck):
+    group = builder.group()
+    box = builder.text("Sideways", into=group)
+    group.rotation, box.rotation = 300, 90
+    (shape,) = make_deck(builder).slides[0].shapes
+    assert shape.rotation == 30
+
+
+@pytest.mark.parametrize("bad", [None, "", "abc", "1.0"])
+def test_a_shape_with_a_bad_id_or_rotation_is_still_checked(builder, make_deck, bad):
+    group = builder.group()
+    box = builder.text("Fine print", size=6, into=group)
+    xfrms = [group._element.grpSpPr.get_or_add_xfrm(), box._element.spPr.get_or_add_xfrm()]
+    for element, name in [(box._element.nvSpPr.cNvPr, "id"), *((x, "rot") for x in xfrms)]:
+        element.attrib.pop(name, None)
+        if bad is not None:
+            element.set(name, bad)
+    (f,) = check("OVS101", make_deck(builder))
+    assert (f.shapes[0].id, f.shapes[0].rotation) == (None, 0)
