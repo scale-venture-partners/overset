@@ -66,8 +66,6 @@ def list_rules(stream=None) -> None:
 
 
 EVIDENCE_URL = "https://github.com/scale-venture-partners/overset/blob/main/docs/evidence.md"
-# Rules with a row in docs/evidence.md, each anchored as #ovs101.
-EVIDENCE_ROWS = frozenset(f"OVS{n:03d}" for n in (*range(1, 10), *range(101, 113), *range(201, 219), 301))
 
 
 def explain(code: str, stream=None) -> int:
@@ -81,7 +79,7 @@ def explain(code: str, stream=None) -> int:
     print(f"\n{r.summary}.", file=stream)
     if r.explanation:
         print(f"\n{textwrap.fill(r.explanation, 88)}", file=stream)
-    if r.code in EVIDENCE_ROWS:
+    if r.kind != "vision" and r.code != "OVS000":  # every other rule has a row, anchored as #ovs101
         print(f"\nEvidence: {EVIDENCE_URL}#{r.code.lower()}", file=stream)
     return 0
 
