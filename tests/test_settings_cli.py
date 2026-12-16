@@ -146,6 +146,23 @@ def test_font_dirs_become_a_fontconfig_file(tmp_path):
     assert str(tmp_path / "missing") not in conf, "a folder that doesn't exist is dropped"
 
 
+def test_a_reader_that_closes_the_pipe_before_any_output_gets_no_traceback(builder, tmp_path):
+    # The report is buffered and written when overset exits; the pipe is already shut by then.
+    import subprocess
+
+    builder.text("Fine print", size=6)
+    deck = builder.save(tmp_path / "one.pptx")
+    proc = subprocess.Popen(
+        [sys.executable, "-c", "import sys; from overset.cli import main; sys.exit(main())", str(deck),
+         "--no-render", "--select", "OVS101"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )  # fmt: skip
+    proc.stdout.close()
+    _, err = proc.communicate(timeout=60)
+    assert b"Traceback" not in err and b"BrokenPipeError" not in err
+
+
 def test_a_reader_that_stops_early_gets_no_traceback(builder, tmp_path):
     # `overset deck.pptx | head -1`: the pipe closes while overset is still writing.
     import subprocess

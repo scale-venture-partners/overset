@@ -88,7 +88,9 @@ def explain(code: str, stream=None) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     try:
-        return _main(argv)
+        code = _main(argv)
+        sys.stdout.flush()  # buffered output is written here, where a closed pipe is still caught
+        return code
     except BrokenPipeError:
         # The reader stopped early (`overset deck.pptx | head`): not an error worth a traceback.
         # Point stdout at the null device so the interpreter's final flush can't fail again.
