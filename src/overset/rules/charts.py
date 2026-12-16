@@ -1,8 +1,10 @@
-"""Chart rules (OVS215-OVS218): how a chart's axes and dimensions can mislead. Read from the chart XML."""
+"""Chart rules (OVS215-OVS219): how a chart's axes and dimensions can mislead. Read from the chart XML."""
 
 from __future__ import annotations
 
+from overset import color as colour
 from overset.rules.base import finding, rule
+from overset.rules.render_rules import contrast_ratio
 
 
 def _charts(ctx):
@@ -86,3 +88,29 @@ def bubble_size_by_width(ctx):
         for slide, shape in _charts(ctx)
         if shape.chart.bubble_size_by_width
     ]
+
+
+@rule(
+    "OVS219",
+    "low-contrast-graphic",
+    "A chart colour too close to the background to see",
+    "structure",
+    explanation="WCAG 2.2 SC 1.4.11 asks for at least 3:1 between a graphical object that is needed to "
+    "understand the content, such as a chart's bars or lines, and the colours next to it. Compares each "
+    "series and point colour stated as RGB with the chart's own fill or, failing that, the slide's "
+    "background stated as RGB. Colours and backgrounds that come from the theme are not resolved, so a "
+    "chart in a themed deck is not checked. Limit: `min-graphic-contrast` (default 3).",
+)
+def low_contrast_graphic(ctx):
+    out, floor = [], ctx.settings.min_graphic_contrast
+    for slide, shape in _charts(ctx):
+        background = shape.chart.background or slide.background
+        if not background:
+            continue
+        ratios = {c: contrast_ratio(colour.rgb(c), colour.rgb(background)) for c in shape.chart.series_colors}
+        weak = {c: r for c, r in ratios.items() if r < floor}
+        if weak:
+            worst, ratio = min(weak.items(), key=lambda kv: kv[1])
+            message = f"{shape.graphic} '{shape.label}': #{worst} is {ratio:.1f}:1 on #{background}, under {floor:g}:1"
+            out.append(finding(ctx, "OVS219", message, slide.number))
+    return out

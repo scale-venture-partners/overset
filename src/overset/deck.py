@@ -99,6 +99,8 @@ class Chart:
     value_axis_min: float | None = None  # a stated minimum on a value axis; None when automatic
     value_axis_inverted: bool = False
     bubble_size_by_width: bool = False
+    series_colors: tuple[str, ...] = ()  # fills (or line colours) of series and points stated as RGB
+    background: str | None = None  # the chart's own fill, when stated as RGB
 
 
 @dataclass
@@ -148,6 +150,7 @@ class Slide:
     layout: str
     shapes: list[Shape]
     hidden: bool = False  # hidden in the slide show
+    background: str | None = None  # stated as RGB on the slide, its layout or its master; None if unstated or themed
 
     @property
     def title(self) -> Shape | None:
@@ -488,6 +491,38 @@ def _text_area(box: Box | None, text_frame) -> Box | None:
     return Box(box.x + left, box.y + top, max(box.w - left - right, 0), max(box.h - top - bottom, 0))
 
 
+def _solid_rgb(sppr) -> str | None:
+    """The RGB of a shape-properties element's solid fill, if it states one."""
+    if sppr is None:
+        return None
+    color = sppr.find(f"{qn('a:solidFill')}/{qn('a:srgbClr')}")
+    return color.get("val").upper() if color is not None else None
+
+
+def _series_colors(area) -> tuple[str, ...]:
+    """Each series' and point's fill, or its line colour when it has no fill, as RGB."""
+    found = []
+    for el in area.iter(qn("c:ser"), qn("c:dPt")):
+        sppr = el.find(qn("c:spPr"))
+        if sppr is None:
+            continue
+        color = _solid_rgb(sppr)
+        if color is None and (line := sppr.find(qn("a:ln"))) is not None:
+            color = _solid_rgb(line)
+        if color and color not in found:
+            found.append(color)
+    return tuple(found)
+
+
+def _background(slide) -> str | None:
+    """The background stated as RGB on the slide, else its layout, else its master."""
+    for part in (slide, slide.slide_layout, slide.slide_layout.slide_master):
+        bg = part._element.find(f".//{qn('p:bg')}")
+        if bg is not None:
+            return _solid_rgb(bg.find(qn("p:bgPr")))  # a gradient, picture or theme colour is not resolved
+    return None
+
+
 def _chart_info(space) -> Chart:
     """What the rules need from a chart part: its plot types and how its value axes are set."""
     area = space.find(f".//{qn('c:plotArea')}")
@@ -506,6 +541,8 @@ def _chart_info(space) -> Chart:
         orientation = scaling.find(qn("c:orientation"))
         if orientation is not None and orientation.get("val") == "maxMin":
             out.value_axis_inverted = True
+    out.series_colors = _series_colors(area)
+    out.background = _solid_rgb(space.find(qn("c:spPr"))) or _solid_rgb(area.find(qn("c:spPr")))
     size = area.find(f"{qn('c:bubbleChart')}/{qn('c:sizeRepresents')}")
     out.bubble_size_by_width = size is not None and size.get("val") == "w"
     return out
@@ -587,6 +624,6 @@ def load(path: str | Path) -> Deck:
         for inherited in (slide.slide_layout.shapes, slide.slide_layout.slide_master.shapes):
             shapes += _shapes([s for s in inherited if not s.is_placeholder], from_layout=True, ctx=ctx)
         hidden = slide._element.get("show") in ("0", "false")
-        slides.append(Slide(number, slide.slide_layout.name, shapes, hidden))
+        slides.append(Slide(number, slide.slide_layout.name, shapes, hidden, _background(slide)))
     title = prs.core_properties.title or ""
     return Deck(path, int(prs.slide_width), int(prs.slide_height), slides, _sections(prs), title)

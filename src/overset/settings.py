@@ -42,6 +42,7 @@ class Settings:
     tolerance_pt: float = 2.0
     min_contrast: float = 4.5  # WCAG 2.2 SC 1.4.3: body text
     min_contrast_large: float = 3.0  # large text: at least 18pt, or 14pt bold
+    min_graphic_contrast: float = 3.0  # OVS219: WCAG 2.2 SC 1.4.11, chart colours against their background
     max_aspect_distortion: float = 0.02
     palette: list[str] = field(default_factory=list)
     palette_tolerance: float = 12.0  # RGB distance, used unless palette_delta_e is set

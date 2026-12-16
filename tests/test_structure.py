@@ -893,3 +893,31 @@ def test_line_spacing_beyond_the_extremes_is_reported(builder, make_deck):
     found = check("OVS114", make_deck(builder))
     assert [f.message for f in found][0] == f"line spacing 70% in '{tight.name}'"
     assert len(found) == 2 and not REGISTRY["OVS114"].default
+
+
+def _paint_series(chart, rgb):
+    from pptx.dml.color import RGBColor
+
+    fill = chart.plots[0].series[0].format.fill
+    fill.solid()
+    fill.fore_color.rgb = RGBColor.from_string(rgb)
+
+
+def test_a_chart_colour_close_to_the_slide_background_is_reported(builder, make_deck):
+    from pptx.dml.color import RGBColor
+    from pptx.enum.chart import XL_CHART_TYPE
+
+    faint = _chart_with(builder, XL_CHART_TYPE.COLUMN_CLUSTERED, lambda c: _paint_series(c, "EEEEEE"))
+    _chart_with(builder, XL_CHART_TYPE.COLUMN_CLUSTERED, lambda c: _paint_series(c, "1F3A93"))
+    background = builder.slide.background.fill
+    background.solid()
+    background.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    found = check("OVS219", make_deck(builder))
+    assert [f.message for f in found] == [f"chart '{faint.name}': #EEEEEE is 1.2:1 on #FFFFFF, under 3:1"]
+
+
+def test_a_chart_on_a_themed_background_is_not_checked(builder, make_deck):
+    from pptx.enum.chart import XL_CHART_TYPE
+
+    _chart_with(builder, XL_CHART_TYPE.COLUMN_CLUSTERED, lambda c: _paint_series(c, "EEEEEE"))
+    assert check("OVS219", make_deck(builder)) == [], "no background is stated as RGB"

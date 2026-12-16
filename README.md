@@ -105,6 +105,7 @@ overset --explain OVS002
 | OVS216 | structure | A chart whose value axis runs downward |
 | OVS217 | structure | A chart drawn in 3D *(off by default)* |
 | OVS218 | structure | A bubble chart sized by width, not area *(off by default)* |
+| OVS219 | structure | A chart colour under 3:1 against its background (colours stated as RGB) |
 | OVS209 | structure | A list with more than `max-bullets` (4) items at one level |
 | OVS210 | render | A bullet that renders on more than `max-bullet-lines` (2) lines |
 | OVS211 | structure | Bullets nested more than `max-bullet-depth` (2) levels deep *(off by default)* |
@@ -245,6 +246,7 @@ max-background-busyness = 0.19      # OVS009: edge density behind text
 min-title-ratio = 1.0               # OVS111: title size over the largest other text
 min-contrast = 4.5                  # body text (WCAG 2.2 AA)
 min-contrast-large = 3.0            # 18pt and up, or 14pt bold
+min-graphic-contrast = 3.0          # OVS219: chart colours against their background (WCAG 2.2 AA)
 tolerance-pt = 2.0
 render = true
 render-as = "powerpoint"            # or "libreoffice": don't freeze shrink-to-fit
