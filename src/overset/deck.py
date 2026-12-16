@@ -91,6 +91,15 @@ class Run:
 
 
 @dataclass
+class Chart:
+    plots: tuple[str, ...]  # chart types in the plot area, e.g. "bar", "line", "bubble"
+    three_d: bool = False
+    value_axis_min: float | None = None  # a stated minimum on a value axis; None when automatic
+    value_axis_inverted: bool = False
+    bubble_size_by_width: bool = False
+
+
+@dataclass
 class Shape:
     name: str
     kind: str  # "text" | "picture" | "table" | "other"
@@ -110,6 +119,7 @@ class Shape:
     decorative: bool = False  # marked decorative in PowerPoint, so it needs no alt text
     header_row: bool | None = None  # tables: the first row is marked as a header row
     merged_cells: int = 0  # tables: cells that are merged into, or the origin of, a merge
+    chart: Chart | None = None
     paragraphs: list[Paragraph] = field(default_factory=list)  # text frames, non-empty paragraphs only
 
     @property
@@ -473,6 +483,29 @@ def _text_area(box: Box | None, text_frame) -> Box | None:
     return Box(box.x + left, box.y + top, max(box.w - left - right, 0), max(box.h - top - bottom, 0))
 
 
+def _chart_info(space) -> Chart:
+    """What the rules need from a chart part: its plot types and how its value axes are set."""
+    area = space.find(f".//{qn('c:plotArea')}")
+    plots = tuple(
+        el.tag.split("}")[1].removesuffix("Chart").removesuffix("3D") for el in area if el.tag.endswith("Chart")
+    )
+    three_d = any(el.tag.endswith("3DChart") for el in area) or space.find(f".//{qn('c:view3D')}") is not None
+    out = Chart(plots, three_d=three_d)
+    for axis in area.iter(qn("c:valAx")):
+        scaling = axis.find(qn("c:scaling"))
+        if scaling is None:
+            continue
+        low = scaling.find(qn("c:min"))
+        if low is not None and out.value_axis_min is None:
+            out.value_axis_min = float(low.get("val"))
+        orientation = scaling.find(qn("c:orientation"))
+        if orientation is not None and orientation.get("val") == "maxMin":
+            out.value_axis_inverted = True
+    size = area.find(f"{qn('c:bubbleChart')}/{qn('c:sizeRepresents')}")
+    out.bubble_size_by_width = size is not None and size.get("val") == "w"
+    return out
+
+
 def _shape(shape, from_layout=False, t: Transform = IDENTITY, group: str | None = None, ctx=None) -> Shape:
     kind = "other"
     if shape.shape_type == MSO_SHAPE_TYPE.PICTURE:
@@ -483,6 +516,8 @@ def _shape(shape, from_layout=False, t: Transform = IDENTITY, group: str | None 
         kind = "text"
 
     out = Shape(name=shape.name, kind=kind, box=_box(shape, t), fill=_fill(shape), from_layout=from_layout, group=group)
+    if getattr(shape, "has_chart", False) and shape.has_chart:
+        out.chart = _chart_info(shape.chart._chartSpace)
     if shape.is_placeholder:
         ph_type = shape.placeholder_format.type
         out.placeholder = getattr(ph_type, "name", str(ph_type))

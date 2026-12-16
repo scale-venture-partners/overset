@@ -99,6 +99,10 @@ overset --explain OVS002
 | OVS208 | structure | A section left with PowerPoint's default name ("Default Section", "Untitled Section") |
 | OVS213 | structure | A file whose Title property is empty |
 | OVS214 | structure | A table with merged or split cells |
+| OVS215 | structure | A bar or column chart whose value axis starts above zero |
+| OVS216 | structure | A chart whose value axis runs downward |
+| OVS217 | structure | A chart drawn in 3D *(off by default)* |
+| OVS218 | structure | A bubble chart sized by width, not area *(off by default)* |
 | OVS209 | structure | A list with more than `max-bullets` (4) items at one level |
 | OVS210 | render | A bullet that renders on more than `max-bullet-lines` (2) lines |
 | OVS211 | structure | Bullets nested more than `max-bullet-depth` (2) levels deep *(off by default)* |

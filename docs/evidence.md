@@ -78,6 +78,10 @@ changes are tracked as separate issues.
 | <a id="ovs212"></a>OVS212 reading-order | on | moderate principle | cutoff unvalidated, conservative | keep |
 | <a id="ovs213"></a>OVS213 missing-document-title | on | moderate | WCAG 2.2 SC 2.4.2 and Section 508 apply to the document title | keep |
 | <a id="ovs214"></a>OVS214 merged-table-cells | on | moderate | Microsoft's checker warns on merged or split cells | keep |
+| <a id="ovs215"></a>OVS215 truncated-value-axis | on | moderate | Pandey 2015 and Correll 2020: truncation exaggerates the difference | keep |
+| <a id="ovs216"></a>OVS216 inverted-value-axis | on | moderate | Pandey 2015: 79% of 38 readers took the trend backwards | keep |
+| <a id="ovs217"></a>OVS217 three-d-chart | off | weak | Zacks 1998: a small accuracy cost that shrinks with a delay | keep off |
+| <a id="ovs218"></a>OVS218 bubble-size-by-width | off | weak to moderate | Pandey 2015, about 40 readers per condition | keep off |
 | <a id="ovs005"></a>OVS005 misaligned (4 pt) | off | none | pragmatic floor | keep off |
 | <a id="ovs006"></a>OVS006 unbalanced-layout (0.05) | off | weak | combined balance uncorrelated with human ratings | keep off; prefer horizontal-only |
 | <a id="ovs202"></a>OVS202 image-distorted (2%) | on | weak | a detection floor, not a harm threshold | tier by severity |

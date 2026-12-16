@@ -1,6 +1,7 @@
 """Rules that read only the .pptx."""
 
 import pytest
+from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 from overset.deck import Box
@@ -800,3 +801,69 @@ def test_red_and_blue_meeting_are_reported(builder, make_deck):
         "#E00000 text on a #0010E0 fill in 'TextBox 1'",
         "'TextBox 2' (#E00000) and 'TextBox 3' (#0010E0) meet",
     ]
+
+
+def _chart_with(builder, kind, mutate=None):
+    from pptx.chart.data import CategoryChartData
+
+    data = CategoryChartData()
+    data.categories = ["2024", "2025"]
+    data.add_series("Revenue", (1.0, 2.0))
+    if builder.slide is None:
+        builder.new_slide()
+    frame = builder.slide.shapes.add_chart(kind, Inches(1), Inches(1), Inches(4), Inches(3), data)
+    if mutate:
+        mutate(frame.chart)
+    return frame
+
+
+def test_a_bar_chart_with_a_raised_axis_minimum_is_truncated(builder, make_deck):
+    from pptx.enum.chart import XL_CHART_TYPE
+
+    bars = _chart_with(builder, XL_CHART_TYPE.COLUMN_CLUSTERED, lambda c: setattr(c.value_axis, "minimum_scale", 50))
+    _chart_with(builder, XL_CHART_TYPE.COLUMN_CLUSTERED, lambda c: setattr(c.value_axis, "minimum_scale", 0))
+    _chart_with(builder, XL_CHART_TYPE.LINE, lambda c: setattr(c.value_axis, "minimum_scale", 50))
+    (f,) = check("OVS215", make_deck(builder))
+    assert f.message == f"chart '{bars.name}' starts its value axis at 50"
+
+
+def test_a_reversed_value_axis_is_reported(builder, make_deck):
+    from pptx.enum.chart import XL_CHART_TYPE
+
+    flipped = _chart_with(builder, XL_CHART_TYPE.LINE, lambda c: setattr(c.value_axis, "reverse_order", True))
+    _chart_with(builder, XL_CHART_TYPE.LINE)
+    (f,) = check("OVS216", make_deck(builder))
+    assert f.message == f"chart '{flipped.name}' has its value axis reversed"
+
+
+def test_a_three_d_chart_is_reported_and_is_off_by_default(builder, make_deck):
+    from pptx.enum.chart import XL_CHART_TYPE
+
+    def tilt(chart):
+        plot_area = chart._chartSpace.find(f".//{qn('c:plotArea')}")
+        plot_area.addprevious(plot_area.makeelement(qn("c:view3D"), {}))
+
+    solid = _chart_with(builder, XL_CHART_TYPE.COLUMN_CLUSTERED, tilt)
+    _chart_with(builder, XL_CHART_TYPE.COLUMN_CLUSTERED)
+    (f,) = check("OVS217", make_deck(builder))
+    assert f.message == f"chart '{solid.name}' is drawn in 3D" and not REGISTRY["OVS217"].default
+
+
+def test_a_bubble_chart_scaled_by_width_is_reported(builder, make_deck):
+    from pptx.chart.data import BubbleChartData
+    from pptx.enum.chart import XL_CHART_TYPE
+
+    data = BubbleChartData()
+    series = data.add_series("Deals")
+    series.add_data_point(1, 2, 3)
+    builder.new_slide()
+    frame = builder.slide.shapes.add_chart(XL_CHART_TYPE.BUBBLE, Inches(1), Inches(1), Inches(4), Inches(3), data)
+    assert check("OVS218", make_deck(builder)) == [], "python-pptx sizes bubbles by area"
+    plot = frame.chart._chartSpace.find(f".//{qn('c:bubbleChart')}")
+    size = plot.find(qn("c:sizeRepresents"))
+    if size is None:
+        size = plot.makeelement(qn("c:sizeRepresents"), {})
+        plot.find(qn("c:axId")).addprevious(size)
+    size.set("val", "w")
+    (f,) = check("OVS218", make_deck(builder))
+    assert f.message == f"chart '{frame.name}' sizes its bubbles by width"
