@@ -56,16 +56,16 @@ changes are tracked as separate issues.
 | OVS104 low-contrast (4.5:1, 3:1) | on | strong | supported (WCAG 1.4.3, Section 508) | keep |
 | OVS105 too-many-font-families (2) | off | none | not supported | keep off |
 | OVS106 emphasis-overuse | on | weak to moderate | partly supported; bold/italic and the 10-word cut untested | keep, low severity |
-| OVS107 underline-not-link | on | weak | web convention only | info level |
+| OVS107 underline-not-link | off | weak | web convention only | info level |
 | OVS108 too-many-colors (6) | off | none | not supported; rank-eval points the other way | keep off or remove |
-| OVS109 saturated-blue-text | on | weak | prevalence count only | lower severity |
-| OVS110 red-blue-adjacent | on | weak | prevalence count plus chromostereopsis theory | lower severity |
+| OVS109 saturated-blue-text | off | weak | prevalence count only | lower severity |
+| OVS110 red-blue-adjacent | off | weak | prevalence count plus chromostereopsis theory | lower severity |
 | OVS111 weak-title-hierarchy (1.0) | off | moderate principle, no threshold | a logical minimum only | keep off |
 | OVS112 off-style-slide | off | none | no source for the tolerances | keep off |
 | OVS203 too-many-words (90) | on | weak | no evidence for 90; about 23 s of reading | label as a heuristic; reading-time measure |
 | OVS209 too-many-bullets (4) | on | weak | memory research, not slide lists | loosen or keep as heuristic |
 | OVS210 long-bullet (2 lines) | on | weak | direction supported, threshold untested | keep as heuristic |
-| OVS211 bullet-depth (2) | on | none | explanation misreads Kosslyn | remove or turn off |
+| OVS211 bullet-depth (2) | off | none | no study tests a depth limit | keep off |
 | OVS301 repeated-layout | off | none | literature favours consistency | remove or keep off |
 | OVS007 crowded-slide | off | none | corpus percentile | keep off |
 | OVS008 cluttered-slide | off | weak | metric defensible, threshold untested | keep off |
@@ -79,7 +79,7 @@ changes are tracked as separate issues.
 | OVS005 misaligned (4 pt) | off | none | pragmatic floor | keep off |
 | OVS006 unbalanced-layout (0.05) | off | weak | combined balance uncorrelated with human ratings | keep off; prefer horizontal-only |
 | OVS202 image-distorted (2%) | on | weak | a detection floor, not a harm threshold | tier by severity |
-| OVS201 empty-placeholder | on | none | harm is edit-time clutter only | info level or remove |
+| OVS201 empty-placeholder | off | none | harm is edit-time clutter only | info level or remove |
 | OVS001 / 002 / 004 / 003 | on | n/a | objective defects | keep; validate by precision |
 
 ## Viewing distance and OVS101

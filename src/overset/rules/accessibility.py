@@ -31,6 +31,9 @@ def missing_slide_title(ctx):
     return out
 
 
+CONTINUED_SUFFIXES = ("(cont.)", "(cont)", "(continued)")
+
+
 @rule(
     "OVS205",
     "duplicate-slide-title",
@@ -39,7 +42,7 @@ def missing_slide_title(ctx):
     explanation="Slides with the same title can't be told apart by a screen-reader user or in the "
     "outline; Microsoft's Accessibility Checker suggests making each one unique. Compared ignoring case "
     "and spacing. Each repeat is reported once, against the first slide with that title. Hidden slides "
-    "are skipped.",
+    "are skipped, as are titles ending '(cont.)' or '(continued)', which mark a deliberate sequel.",
 )
 def duplicate_slide_title(ctx):
     out, first = [], {}
@@ -48,7 +51,7 @@ def duplicate_slide_title(ctx):
             continue
         text = " ".join(slide.title.text.split())
         key = text.casefold()
-        if not key:
+        if not key or key.endswith(CONTINUED_SUFFIXES):
             continue
         if key in first:
             out.append(finding(ctx, "OVS205", f"same title as slide {first[key]}", slide.number, clip(text)))
@@ -124,6 +127,7 @@ def table_without_header(ctx):
 
 
 DEFAULT_SECTION_NAMES = {"default section", "untitled section"}
+NUMBERED_SECTION = re.compile(r"section \d+", re.IGNORECASE)
 
 
 @rule(
@@ -132,14 +136,14 @@ DEFAULT_SECTION_NAMES = {"default section", "untitled section"}
     "A section left with PowerPoint's default name",
     "structure",
     explanation="Section names are how a screen-reader user, and anyone in the slide sorter, finds their "
-    "way around a long deck. Microsoft's Accessibility Checker reports 'Default Section' and 'Untitled "
-    "Section' as errors. Reported at the section's first slide.",
+    "way around a long deck. Microsoft's Accessibility Checker reports 'Default Section', 'Untitled "
+    "Section' and numbered names such as 'Section 2' as errors. Reported at the section's first slide.",
 )
 def default_section_name(ctx):
     out = []
     for section in ctx.deck.sections:
         name = " ".join(section.name.split())
-        if name.casefold() in DEFAULT_SECTION_NAMES:
+        if name.casefold() in DEFAULT_SECTION_NAMES or NUMBERED_SECTION.fullmatch(name):
             first = section.slides[0] if section.slides else None
             out.append(finding(ctx, "OVS208", f"section '{name}' has a default name", first))
     return out

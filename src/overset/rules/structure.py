@@ -152,8 +152,10 @@ def off_palette_color(ctx):
     "empty-placeholder",
     "A placeholder left empty",
     "structure",
+    default=False,
     explanation="An empty placeholder shows 'Click to add text' to anyone who opens the deck to edit it. "
-    "Footer, date and slide-number placeholders are exempt.",
+    "Footer, date and slide-number placeholders are exempt. Off by default: an empty placeholder is not "
+    "drawn in a slideshow, so the audience sees nothing wrong.",
 )
 def empty_placeholder(ctx):
     out = []
@@ -172,6 +174,9 @@ def empty_placeholder(ctx):
     return out
 
 
+SEVERE_DISTORTION = 0.10  # below this a stretch is near the limit of what viewers notice
+
+
 @rule(
     "OVS202",
     "image-distorted",
@@ -179,7 +184,9 @@ def empty_placeholder(ctx):
     "structure",
     explanation="Compares the frame's aspect with the visible (cropped) source image's. A small image's "
     "own aspect is only known to the nearest pixel -- a 20-pixel icon's to about 5% -- so distortion "
-    "within that rounding is not counted.",
+    "within that rounding is not counted. `max-aspect-distortion` (default 2%) is about the smallest stretch "
+    "a viewer can detect in a simple shape (Regan et al. 2006), not a harm threshold; a stretch of 10% or "
+    "more is a warning, a smaller one is info.",
 )
 def image_distorted(ctx):
     out, limit = [], ctx.settings.max_aspect_distortion
@@ -195,13 +202,20 @@ def image_distorted(ctx):
             low, high = max(w - 0.5, 1e-9) / (h + 0.5), (w + 0.5) / max(h - 0.5, 1e-9)
             beyond = abs(shown / min(max(shown, low), high) - 1)
             if beyond > limit:
-                out.append(
-                    finding(ctx, "OVS202", f"'{shape.label}' is stretched {distortion:.0%} out of shape", slide.number)
-                )
+                severity = "warning" if beyond >= SEVERE_DISTORTION else "info"
+                msg = f"'{shape.label}' is stretched {distortion:.0%} out of shape"
+                out.append(finding(ctx, "OVS202", msg, slide.number, severity=severity))
     return out
 
 
-@rule("OVS203", "too-many-words", "More words on a slide than an audience will read", "structure")
+@rule(
+    "OVS203",
+    "too-many-words",
+    "More words on a slide than an audience will read",
+    "structure",
+    explanation="A heuristic, not a finding: no study identifies a word count, and 90 words is about 23 "
+    "seconds of silent reading at 238 words a minute. Limit: `max-words` (default 90).",
+)
 def too_many_words(ctx):
     out, limit = [], ctx.settings.max_words
     for slide in ctx.deck.slides:
@@ -254,9 +268,11 @@ def too_many_bullets(ctx):
     "bullet-depth",
     "Bullets nested deeper than an audience can follow",
     "structure",
+    default=False,
     explanation="Kosslyn et al. (2012) found long lists without a hierarchy of at most four items per level in "
     "86% of sampled decks; the paper does not test a depth limit. "
-    "Reported once per text frame, at its deepest bullet. Limit: `max-bullet-depth` levels (default 2).",
+    "Reported once per text frame, at its deepest bullet. Limit: `max-bullet-depth` levels (default 2). "
+    "Off by default: no study tests a depth limit.",
 )
 def bullet_depth(ctx):
     out, limit = [], ctx.settings.max_bullet_depth
