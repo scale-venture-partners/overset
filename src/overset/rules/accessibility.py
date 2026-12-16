@@ -1,4 +1,4 @@
-"""Accessibility rules (OVS204-OVS208, OVS212-OVS214): what Microsoft's Accessibility Checker reports --
+"""Accessibility rules (OVS204-OVS208, OVS212-OVS214, OVS221-OVS222): what Microsoft's Accessibility Checker reports --
 slide titles, alt text, table headers, section names, reading order -- and the document title.
 Measured from the .pptx."""
 
@@ -185,6 +185,41 @@ def missing_document_title(ctx):
     if ctx.deck.title.strip():
         return []
     return [finding(ctx, "OVS213", "the file's Title property is empty", None)]
+
+
+@rule(
+    "OVS221",
+    "auto-advancing-slide",
+    "A slide that moves on by itself",
+    "structure",
+    explanation="A time limit set by the content must be possible to turn off, adjust or extend (WCAG 2.2 "
+    "SC 2.2.1, Level A). A slide with an 'After' time in its transition advances whether or not the "
+    "reader has finished, and a screen-reader user takes longer. Reports each slide with an automatic "
+    "advance time. A kiosk or looping display may do this by design.",
+)
+def auto_advancing_slide(ctx):
+    return [
+        finding(ctx, "OVS221", f"advances by itself after {s.advance_after_s:g}s", s.number)
+        for s in ctx.deck.slides
+        if s.advance_after_s is not None
+    ]
+
+
+@rule(
+    "OVS222",
+    "looping-animation",
+    "An animation or media clip that repeats until stopped",
+    "structure",
+    explanation="Moving content that starts by itself and lasts more than five seconds needs a way to "
+    "pause, stop or hide it (WCAG 2.2 SC 2.2.2, Level A). Reports a slide whose animation timeline has "
+    "a node set to repeat indefinitely. Whether it lasts more than five seconds is not measured.",
+)
+def looping_animation(ctx):
+    return [
+        finding(ctx, "OVS222", "has an animation set to repeat until stopped", s.number)
+        for s in ctx.deck.slides
+        if s.loops
+    ]
 
 
 def kendall_tau(order: list[int]) -> float:

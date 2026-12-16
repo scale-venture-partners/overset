@@ -85,6 +85,9 @@ changes are tracked as separate issues.
 | <a id="ovs217"></a>OVS217 three-d-chart | off | weak | Zacks 1998: a small accuracy cost that shrinks with a delay | keep off |
 | <a id="ovs218"></a>OVS218 bubble-size-by-width | off | weak to moderate | Pandey 2015, about 40 readers per condition | keep off |
 | <a id="ovs219"></a>OVS219 low-contrast-graphic | on | strong | WCAG 2.2 SC 1.4.11 (Level AA, 3:1); only colours stated as RGB are checked | keep |
+| <a id="ovs220"></a>OVS220 colour-only-series | on | strong principle, weak detection | WCAG 2.2 SC 1.4.1 (Level A); detection covers only clear cases | keep |
+| <a id="ovs221"></a>OVS221 auto-advancing-slide | on | moderate | WCAG 2.2 SC 2.2.1 (Level A), by analogy to a time limit | keep |
+| <a id="ovs222"></a>OVS222 looping-animation | on | moderate | WCAG 2.2 SC 2.2.2 (Level A) | keep |
 | <a id="ovs005"></a>OVS005 misaligned (4 pt) | off | none | pragmatic floor | keep off |
 | <a id="ovs006"></a>OVS006 unbalanced-layout (0.05) | off | weak | combined balance uncorrelated with human ratings | keep off; prefer horizontal-only |
 | <a id="ovs202"></a>OVS202 image-distorted (2%) | on | weak | a detection floor, not a harm threshold | tier by severity |

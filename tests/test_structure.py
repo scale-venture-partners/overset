@@ -921,3 +921,74 @@ def test_a_chart_on_a_themed_background_is_not_checked(builder, make_deck):
 
     _chart_with(builder, XL_CHART_TYPE.COLUMN_CLUSTERED, lambda c: _paint_series(c, "EEEEEE"))
     assert check("OVS219", make_deck(builder)) == [], "no background is stated as RGB"
+
+
+def _plain_line_chart(builder, series=2, mutate=None):
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE
+
+    data = CategoryChartData()
+    data.categories = ["2024", "2025"]
+    for n in range(series):
+        data.add_series(f"S{n}", (1.0 + n, 2.0 + n))
+    if builder.slide is None:
+        builder.new_slide()
+    frame = builder.slide.shapes.add_chart(XL_CHART_TYPE.LINE, Inches(1), Inches(1), Inches(4), Inches(3), data)
+    if mutate:
+        mutate(frame.chart)
+    return frame
+
+
+def test_line_series_told_apart_by_colour_alone_are_reported(builder, make_deck):
+    bare = _plain_line_chart(builder)
+    (f,) = check("OVS220", make_deck(builder))
+    assert f.message == f"chart '{bare.name}' separates its series by colour alone"
+
+
+def test_series_with_labels_dashes_or_a_single_line_are_not_colour_only(builder, make_deck):
+    from pptx.enum.chart import XL_CHART_TYPE  # noqa: F401
+    from pptx.enum.dml import MSO_LINE
+
+    def label(chart):
+        chart.plots[0].has_data_labels = True
+        chart.plots[0].data_labels.show_value = True
+
+    def dash(chart):
+        chart.plots[0].series[1].format.line.dash_style = MSO_LINE.DASH
+
+    _plain_line_chart(builder, mutate=label)
+    _plain_line_chart(builder, mutate=dash)
+    _plain_line_chart(builder, series=1)
+    assert check("OVS220", make_deck(builder)) == []
+
+
+def _slide_element(builder, xml):
+    from lxml import etree
+
+    slide = builder.slide._element
+    node = etree.fromstring(xml)
+    after = slide.find(qn("p:clrMapOvr"))
+    (after if after is not None else slide.find(qn("p:cSld"))).addnext(node)
+
+
+def test_a_slide_that_advances_by_itself_is_reported(builder, make_deck):
+    ns = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+    builder.new_slide()
+    _slide_element(builder, f'<p:transition {ns} advTm="7500"/>')
+    builder.new_slide()
+    (f,) = check("OVS221", make_deck(builder))
+    assert (f.slide, f.message) == (1, "advances by itself after 7.5s")
+
+
+def test_an_animation_set_to_repeat_indefinitely_is_reported(builder, make_deck):
+    ns = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+    builder.new_slide()
+    builder.new_slide()
+    timing = (
+        f'<p:timing {ns}><p:tnLst><p:par><p:cTn id="1" dur="indefinite" nodeType="tmRoot">'
+        '<p:childTnLst><p:par><p:cTn id="2" repeatCount="indefinite"/></p:par></p:childTnLst>'
+        "</p:cTn></p:par></p:tnLst></p:timing>"
+    )
+    _slide_element(builder, timing)
+    (f,) = check("OVS222", make_deck(builder))
+    assert (f.slide, f.message) == (2, "has an animation set to repeat until stopped")

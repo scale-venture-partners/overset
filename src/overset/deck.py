@@ -99,6 +99,7 @@ class Chart:
     value_axis_min: float | None = None  # a stated minimum on a value axis; None when automatic
     value_axis_inverted: bool = False
     bubble_size_by_width: bool = False
+    colour_only: bool = False  # two or more line or scatter series told apart by colour alone
     series_colors: tuple[str, ...] = ()  # fills (or line colours) of series and points stated as RGB
     background: str | None = None  # the chart's own fill, when stated as RGB
 
@@ -151,6 +152,8 @@ class Slide:
     shapes: list[Shape]
     hidden: bool = False  # hidden in the slide show
     background: str | None = None  # stated as RGB on the slide, its layout or its master; None if unstated or themed
+    advance_after_s: float | None = None  # seconds before the slide advances by itself
+    loops: bool = False  # an animation or media node set to repeat until stopped
 
     @property
     def title(self) -> Shape | None:
@@ -514,6 +517,30 @@ def _series_colors(area) -> tuple[str, ...]:
     return tuple(found)
 
 
+def _labelled(element) -> bool:
+    """Data labels that show a value or a name somewhere under `element`."""
+    return any(
+        (flag := labels.find(qn(f"c:{name}"))) is not None and flag.get("val") in ("1", "true")
+        for labels in element.iter(qn("c:dLbls"))
+        for name in ("showVal", "showSerName", "showCatName")
+    )
+
+
+def _colour_only(area) -> bool:
+    """Two or more line or scatter series that state no marker, share one dash style and carry no
+    labels, so only their colour tells them apart."""
+    plots = [plot for plot in area if plot.tag in (qn("c:lineChart"), qn("c:scatterChart"))]
+    series = [ser for plot in plots for ser in plot.iter(qn("c:ser"))]
+    if len(series) < 2 or any(_labelled(plot) for plot in plots):
+        return False
+    for ser in series:
+        symbol = ser.find(f"{qn('c:marker')}/{qn('c:symbol')}")
+        if symbol is None or symbol.get("val") != "none":
+            return False
+    dash = f"{qn('c:spPr')}/{qn('a:ln')}/{qn('a:prstDash')}"
+    return len({(d.get("val") if (d := ser.find(dash)) is not None else None) for ser in series}) == 1
+
+
 def _background(slide) -> str | None:
     """The background stated as RGB on the slide, else its layout, else its master."""
     for part in (slide, slide.slide_layout, slide.slide_layout.slide_master):
@@ -542,6 +569,7 @@ def _chart_info(space) -> Chart:
         if orientation is not None and orientation.get("val") == "maxMin":
             out.value_axis_inverted = True
     out.series_colors = _series_colors(area)
+    out.colour_only = _colour_only(area)
     out.background = _solid_rgb(space.find(qn("c:spPr"))) or _solid_rgb(area.find(qn("c:spPr")))
     size = area.find(f"{qn('c:bubbleChart')}/{qn('c:sizeRepresents')}")
     out.bubble_size_by_width = size is not None and size.get("val") == "w"
@@ -624,6 +652,18 @@ def load(path: str | Path) -> Deck:
         for inherited in (slide.slide_layout.shapes, slide.slide_layout.slide_master.shapes):
             shapes += _shapes([s for s in inherited if not s.is_placeholder], from_layout=True, ctx=ctx)
         hidden = slide._element.get("show") in ("0", "false")
-        slides.append(Slide(number, slide.slide_layout.name, shapes, hidden, _background(slide)))
+        advance = [int(t.get("advTm")) for t in slide._element.iter(qn("p:transition")) if t.get("advTm")]
+        loops = any(c.get("repeatCount") == "indefinite" for c in slide._element.iter(qn("p:cTn")))
+        slides.append(
+            Slide(
+                number,
+                slide.slide_layout.name,
+                shapes,
+                hidden,
+                _background(slide),
+                min(advance) / 1000 if advance else None,
+                loops,
+            )
+        )
     title = prs.core_properties.title or ""
     return Deck(path, int(prs.slide_width), int(prs.slide_height), slides, _sections(prs), title)

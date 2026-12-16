@@ -106,6 +106,9 @@ overset --explain OVS002
 | OVS217 | structure | A chart drawn in 3D *(off by default)* |
 | OVS218 | structure | A bubble chart sized by width, not area *(off by default)* |
 | OVS219 | structure | A chart colour under 3:1 against its background (colours stated as RGB) |
+| OVS220 | structure | Line or scatter series told apart by colour alone |
+| OVS221 | structure | A slide that advances by itself |
+| OVS222 | structure | An animation set to repeat until stopped |
 | OVS209 | structure | A list with more than `max-bullets` (4) items at one level |
 | OVS210 | render | A bullet that renders on more than `max-bullet-lines` (2) lines |
 | OVS211 | structure | Bullets nested more than `max-bullet-depth` (2) levels deep *(off by default)* |

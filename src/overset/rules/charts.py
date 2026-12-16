@@ -1,4 +1,4 @@
-"""Chart rules (OVS215-OVS219): how a chart's axes and dimensions can mislead. Read from the chart XML."""
+"""Chart rules (OVS215-OVS220): how a chart's axes and dimensions can mislead. Read from the chart XML."""
 
 from __future__ import annotations
 
@@ -114,3 +114,21 @@ def low_contrast_graphic(ctx):
             message = f"{shape.graphic} '{shape.label}': #{worst} is {ratio:.1f}:1 on #{background}, under {floor:g}:1"
             out.append(finding(ctx, "OVS219", message, slide.number))
     return out
+
+
+@rule(
+    "OVS220",
+    "colour-only-series",
+    "Chart series told apart by colour alone",
+    "structure",
+    explanation="WCAG 2.2 SC 1.4.1 (Level A) says colour must not be the only visual means of distinguishing "
+    "a visual element. Reports a line or scatter chart with two or more series that state no markers, "
+    "share one line style and have no data labels. Bar and column charts are not checked, since a legend "
+    "and position tell their series apart.",
+)
+def colour_only_series(ctx):
+    return [
+        finding(ctx, "OVS220", f"{shape.graphic} '{shape.label}' separates its series by colour alone", slide.number)
+        for slide, shape in _charts(ctx)
+        if shape.chart.colour_only
+    ]
