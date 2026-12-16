@@ -32,6 +32,7 @@ from pptx.util import Inches, Pt
 from overset import deck as deck_mod
 from overset.engine import lint
 from overset.rules import load_rules
+from overset.rules.base import REGISTRY
 from overset.settings import Settings
 
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
@@ -142,6 +143,11 @@ def build(path: Path) -> None:
     prs.save(str(path))
 
 
+def every_rule() -> Settings:
+    """Every rule except the vision rules, which need a model."""
+    return Settings(extend_select=[c for c, r in REGISTRY.items() if r.kind != "vision"])
+
+
 def _boxes_of(deck, finding):
     """The boxes of the shapes a finding names: by each quoted label; else a slide's wordiest shape for a
     word count; else the shape whose text holds the finding's last word."""
@@ -149,7 +155,7 @@ def _boxes_of(deck, finding):
     if slide is None:
         return []
     found = []
-    for label in re.findall(r"'([^']+)'", finding.message):
+    for label in re.findall(r"(?<!\w)'([^']+)'(?!\w)", finding.message):
         found += [s.box for s in slide.shapes if s.label == label and s.box]
     if not found and finding.code == "OVS203":
         wordiest = max((s for s in slide.shapes if s.box), key=lambda s: len(s.text.split()))
@@ -168,7 +174,7 @@ def main(out: Path) -> None:
     pptx = out / "demo.pptx"
     build(pptx)
     load_rules()
-    result = lint(pptx, Settings(), workdir=out / "render")
+    result = lint(pptx, every_rule(), workdir=out / "render")
     deck = deck_mod.load(pptx)
     rows = []
     for f in result.sorted():

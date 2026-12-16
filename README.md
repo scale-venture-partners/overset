@@ -65,25 +65,25 @@ overset --explain OVS002
 
 ## Examples
 
-A three-slide demo deck for a fictional company, linted with the default settings. Every highlight below is an overset finding; nothing was marked by hand. Regenerate with `uv run scripts/readme_examples.py OUT_DIR`.
+A three-slide demo deck for a fictional company, linted with every rule turned on (all but the vision rules, which need a model). Every highlight below is an overset finding; nothing was marked by hand. A dashed outline around a whole slide marks a finding about the slide itself rather than one shape. Regenerate with `uv run scripts/readme_examples.py OUT_DIR`.
 
 **Text that is too small, too faint and too long**
 
-![Slide 1 with three findings highlighted](docs/images/example-slide-1.png)
+![Slide 1 with five findings highlighted](docs/images/example-slide-1.png)
 
 **A chart that exaggerates and a picture that is stretched**
 
-![Slide 2 with four findings highlighted](docs/images/example-slide-2.png)
+![Slide 2 with six findings highlighted](docs/images/example-slide-2.png)
 
 **Text that overflows, runs off the slide and overlaps**
 
-![Slide 3 with five findings highlighted](docs/images/example-slide-3.png)
+![Slide 3 with seven findings highlighted](docs/images/example-slide-3.png)
 
 **A real AI-generated deck**
 
-Slide 4 of a deck made by Kimi (standard mode) from the public [Slides-Align](https://huggingface.co/datasets/Yqy6/Slides-Align) dataset (MIT licence; `Kimi-Standard/work_report/239063a4-en`), linted with the default settings. The deck is not redistributed here, and its generator's terms may apply to the slide image.
+Slide 4 of a deck made by Kimi (standard mode) from the public [Slides-Align](https://huggingface.co/datasets/Yqy6/Slides-Align) dataset (MIT licence; `Kimi-Standard/work_report/239063a4-en`), linted with every rule turned on. The deck is not redistributed here, and its generator's terms may apply to the slide image.
 
-![An AI-generated slide with five findings highlighted](docs/images/example-ai-generated-slide.png)
+![An AI-generated slide with nine findings highlighted](docs/images/example-ai-generated-slide.png)
 
 ## Rules
 
