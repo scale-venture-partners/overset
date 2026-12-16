@@ -79,6 +79,12 @@ A three-slide demo deck for a fictional company, linted with the default setting
 
 ![Slide 3 with five findings highlighted](docs/images/example-slide-3.png)
 
+**A real AI-generated deck**
+
+Slide 4 of a deck made by Kimi (standard mode) from the public [Slides-Align](https://huggingface.co/datasets/Yqy6/Slides-Align) dataset (MIT licence; `Kimi-Standard/work_report/239063a4-en`), linted with the default settings. The deck is not redistributed here, and its generator's terms may apply to the slide image.
+
+![An AI-generated slide with five findings highlighted](docs/images/example-ai-generated-slide.png)
+
 ## Rules
 
 | Code | Kind | Rule |
